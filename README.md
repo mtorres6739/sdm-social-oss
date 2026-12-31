@@ -41,10 +41,12 @@ Open <http://localhost:5173> and choose **Calendar**. You'll see Sunny Side Bake
 | [Zernio](https://zernio.com) | Connects social accounts, imports posts and publishes | **Yes**, to schedule real posts |
 | [ZUOPS](https://zuops.com)   | Client workspaces, brand details and AI captions      | Optional                        |
 
-1. In Zernio, create a profile for each client, set its time zone and connect their social accounts.
-2. In SDM Social, open **Settings** and set a password.
-3. Choose **Connect Zernio** and approve access.
-4. Choose **Review sync impact**, check the summary and confirm. Your clients and their posts appear.
+The dashboard walks you through it:
+
+1. **Set a password.**
+2. **Connect Zernio** and approve access.
+3. **Add your clients**, or import the profiles you already have in Zernio. Add your own business the same way.
+4. **Connect their social accounts.** Sign in yourself, or send the client a private link.
 
 **[Follow the Zernio setup guide](docs/ZERNIO.md)** for each step, inviting clients, a safe test and a list of which Zernio features the app uses.
 
@@ -69,7 +71,7 @@ Replace `client/public/mark.svg` to use your own icon. Every setting is listed i
 ## Good to know
 
 - **One agency per installation.** Everyone at the agency shares one password. There are no separate staff accounts yet.
-- **Clients come from Zernio or ZUOPS.** You can't create a real client by hand inside the app.
+- **Real clients need Zernio.** Each one is linked to a profile there. Without Zernio, you have the practice client only.
 - **Video is for planning and review only.** Live scheduling supports photos and text.
 - **TikTok, Pinterest, YouTube and Snapchat** posts can be planned and approved here, but you have to create the final post in Zernio.
 - **Reports show saved publishing activity**, not reach, clicks or engagement.

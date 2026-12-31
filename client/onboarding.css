@@ -1,0 +1,111 @@
+.setupGuide {
+  margin: 20px 0;
+  padding: 22px 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.setupGuide h2 {
+  margin: 0;
+}
+.setupGuide > p {
+  margin: 6px 0 0;
+  max-width: 68ch;
+  line-height: 1.5;
+}
+.setupGuide ol {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.setupGuide li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  color: #666874;
+}
+.setupGuide li > div {
+  padding-top: 3px;
+}
+.setupGuide li.current {
+  color: var(--ink);
+}
+.setupGuide li p {
+  margin: 4px 0 0;
+  max-width: 62ch;
+  line-height: 1.5;
+}
+.setupMark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+}
+.setupGuide .current .setupMark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.setupGuide .done .setupMark {
+  background: #e2f6ec;
+  border-color: #e2f6ec;
+  color: #0b6b43;
+}
+.setupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.addClient {
+  display: grid;
+  gap: 14px;
+}
+.addClient label {
+  display: grid;
+  gap: 6px;
+}
+.addClient :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 14px;
+}
+.accountActions .btn {
+  height: auto;
+  min-height: 40px;
+  white-space: normal;
+}
+.ownPage {
+  margin-top: 18px;
+}
+.ownPage summary {
+  cursor: pointer;
+}
+@media (max-width: 560px) {
+  .setupGuide {
+    padding: 18px 16px;
+  }
+  .setupActions .btn,
+  .accountActions .btn {
+    width: 100%;
+  }
+}

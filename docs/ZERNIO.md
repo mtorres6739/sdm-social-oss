@@ -8,27 +8,35 @@ This project is independent. It isn't made, endorsed or supported by Zernio.
 
 You pay Zernio directly. SDM Social is free. As of December 2026, Zernio charges per connected social account: the first two are free, then $6 a month each for accounts 3 to 10, with lower rates above that. X also charges for each API call. Check [Zernio's pricing](https://docs.zernio.com/pricing) before you connect a lot of accounts.
 
-## 1. Prepare Zernio
+## 1. Connect SDM Social to Zernio
 
-1. [Create a Zernio account](https://zernio.com).
-2. In its dashboard, **create one profile for each client**. Use the business's real name; it becomes the client's name in SDM Social. New accounts start with a profile called "Default". Rename it for your own agency, or it will appear as a client named Default.
-3. **Set each profile's time zone.** SDM Social plans that client's posts in it. Profiles without one use `AGENCY_TIME_ZONE`, or UTC.
-4. **Connect each client's social accounts** inside their own profile. If the client has to sign in themselves, skip this and send them an invitation in step 3 below.
-
-## 2. Connect SDM Social
-
-1. Open **Settings** and set an agency password of at least 12 characters, if you haven't already.
-2. Under **Agency integrations**, choose **Connect Zernio**. Sign in and approve access.
-3. Choose **Review sync impact**, check the summary, then confirm. This imports your profiles, accounts and posts. It doesn't publish or change anything in Zernio.
-4. Open **Clients**. You should see one client for each profile.
+1. [Create a Zernio account](https://zernio.com) if you don't have one.
+2. In SDM Social, open **Dashboard**. **Connect your own accounts** shows the next step.
+3. Set an agency password of at least 12 characters.
+4. Choose **Connect Zernio**, sign in and approve access.
 
 Sign-in needs `https`, or `localhost` on your own computer.
 
-**Using an API key instead:** in Zernio, open **API keys** and create a key with read and write access to every profile you want to manage. Paste it under **Use API keys instead**, or set `ZERNIO_API_KEY`.
+**Using an API key instead:** in Zernio, open **API keys** and create a key with read and write access to every profile you want to manage. Allow it to create profiles if you want to add clients from SDM Social. Paste it in **Settings** under **Use API keys instead**, or set `ZERNIO_API_KEY`.
 
-## 3. Invite a client to connect accounts
+## 2. Add your clients
 
-Choose the client, open **Social accounts** and create an invitation for each network. Send the client their link. They sign in on Zernio's page and never share a password with you. Afterward, run **Review sync impact** again to bring the new account in.
+**Starting fresh:** choose **Add client**, then enter the business name and time zone. SDM Social creates a free Zernio profile for them. If you're posting for your own business, add it as a client.
+
+**Already using Zernio:** choose **Import from Zernio** (also called **Review sync impact**), check the summary and confirm. You get one client for each profile, with its accounts and posts. Importing doesn't publish or change anything in Zernio.
+
+- New Zernio accounts start with a profile called "Default". Rename it in Zernio first, or it will appear as a client named Default.
+- Each client's posts are planned in the time zone set on their Zernio profile. Profiles without one use `AGENCY_TIME_ZONE`, or UTC.
+- Two clients can't have the same name, even if one ends in "LLC".
+
+## 3. Connect social accounts
+
+Choose the client, open **Social accounts** and pick a network. Then either:
+
+- **Sign in myself:** a Zernio page opens in a new tab. Sign in and choose the page or account.
+- **Create a link for the client:** copy it and send it to them. They sign in on Zernio's page, and never share a password with you.
+
+Afterward, choose **Check for new accounts**. It updates only this client. To pick up removed or moved accounts, use **Review sync impact**.
 
 ## 4. Test before you rely on it
 
@@ -58,8 +66,10 @@ Use an account of your own, not a client's:
 
 ## If something goes wrong
 
-- **A client is missing.** Check that they have a profile in Zernio, then sync again.
+- **A new account doesn't appear.** Finish every step on Zernio's page, then choose **Check for new accounts** again.
+- **"A profile with this name already exists."** The client is already in Zernio. Choose **Review sync impact** to import them.
+- **A client is missing.** Check that they have a profile in Zernio, then choose **Review sync impact**.
 - **"Reconnect" beside an account.** The network ended the sign-in. Reconnect it in Zernio, then sync.
-- **A client is paused.** Two records might belong to the same business. Choose **Review match** and confirm the right one.
+- **A client is paused.** Two records might belong to the same business. Choose **Review match** and confirm the right one. If you don't use ZUOPS, give the two profiles clearly different names in Zernio, then sync again.
 - **A post failed.** Open it in Zernio to see the network's reason. SDM Social shows that it failed but not why.
 - **You changed the agency password.** Connect Zernio again.

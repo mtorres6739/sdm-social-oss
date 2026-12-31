@@ -72,6 +72,14 @@ export function providerArchive(clients, posts, accounts) {
   };
 }
 
+export const providerAccount = (a) => ({
+  id: a.id,
+  platform: a.platform,
+  profileId: a.profileId,
+  displayName: a.displayName || a.username,
+  username: a.username,
+  status: a.needsReconnection ? "Reconnect" : a.status,
+});
 export function profileLabel(p) {
   const label = p.name.startsWith("zernio-poster-org_")
     ? p.description
@@ -142,14 +150,7 @@ export function directory(
     if (c.id === bakery) continue;
     c.profiles.push(p.id);
     for (let a of data.accounts.filter((a) => a.profileId === p.id))
-      c.accounts.push({
-        id: a.id,
-        platform: a.platform,
-        profileId: p.id,
-        displayName: a.displayName || a.username,
-        username: a.username,
-        status: a.needsReconnection ? "Reconnect" : a.status,
-      });
+      c.accounts.push(providerAccount(a));
   }
   for (let c of clients) {
     if (c.name === data.overview?.business) {

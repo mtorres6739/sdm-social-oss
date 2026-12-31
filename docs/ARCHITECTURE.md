@@ -16,6 +16,7 @@ Browser (client/)  ──►  server.js  ──►  providers.js  ──►  Zer
 | `hosted.js`, `api/sdm.js`, `database-tls.js`                                             | Vercel entry point and Postgres storage                                          |
 | `agency-auth.js`                                                                         | Provider sign-in                                                                 |
 | `providers.js`                                                                           | Every call to Zernio and ZUOPS, and turning their records into clients and posts |
+| `client-setup.js`, `client/Onboarding.jsx`                                               | Adding a client, connecting accounts and the setup steps                         |
 | `branding.js`                                                                            | Agency name and other display settings                                           |
 | `profile-matches.js`, `sync-impact.js`                                                   | Which business owns which profile, and what a sync will change                   |
 | `calendar-agent.js`, `account-health.js`, `reviewer.js`                                  | Limited views for held calendars, health checks and client reviewers             |

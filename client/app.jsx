@@ -134,6 +134,7 @@ import {
   additionsFor,
   localAsset,
   movie,
+  planOnly,
   publishIssue,
   ruleFor,
 } from "./network-rules.js";
@@ -150,6 +151,7 @@ import {
   needsFollowUp,
   workspaceAccess,
 } from "./approvals.js";
+import { SetupGuide, AddClient, needsSetup } from "./Onboarding.jsx";
 import { portable, portableRequest, downloadCopy, asset } from "./portable.js";
 const selectedClient = () => {
   if (portable) return portable.selected;
@@ -1332,6 +1334,7 @@ function App() {
         }
       : null;
   const dashboard = agencyNavigation && page === "Dashboard";
+  const settingUp = dashboard && !portable && !token && needsSetup(meta);
   const healthOpen = dashboard && !!resolveMatch && health.open;
   function verifyGroups(event) {
     if (busy || modal || !resolveMatch || !dashboard || document.hidden) return;
@@ -1933,38 +1936,51 @@ function App() {
               settings={() => go("Settings")}
             />
           ) : directory ? (
-            <ClientDirectory
-              key={dashboard ? "dashboard" : "clients"}
-              latestQueue={latestQueue}
-              openApprovals={(daily = false) => {
-                if (busy || modal || document.hidden) return;
-                setApprovalReturn(daily ? { view: { daily: true } } : null);
-                ++seq.current;
-                ++queueGeneration.current;
-                O("agencyApprovals");
-              }}
-              openPrep={() => {
-                if (busy || modal || document.hidden) return;
-                ++seq.current;
-                ++queueGeneration.current;
-                O("prep");
-              }}
-              verifyGroups={verifyGroups}
-              openHealth={resolveMatch ? () => toggleHealth(true) : null}
-              showBrief={showBrief}
-              resolveMatch={resolveMatch}
-              {...shared}
-              onRoster={M}
-              onRevoked={agencyEnded}
-              dashboard={dashboard}
-              cancelNavigation={() => {
-                ++queueGeneration.current;
-              }}
-              dashboardView={dashboardView}
-              setDashboardView={setDashboardView}
-              change={change}
-              modal={modal}
-            />
+            <>
+              {settingUp && (
+                <SetupGuide
+                  meta={meta}
+                  go={go}
+                  busy={busy}
+                  previewSync={shared.previewSync}
+                  openAdd={() => O("add-client")}
+                  openClient={(id) => change(id, false, "Social accounts")}
+                />
+              )}
+              <ClientDirectory
+                setup={settingUp}
+                key={dashboard ? "dashboard" : "clients"}
+                latestQueue={latestQueue}
+                openApprovals={(daily = false) => {
+                  if (busy || modal || document.hidden) return;
+                  setApprovalReturn(daily ? { view: { daily: true } } : null);
+                  ++seq.current;
+                  ++queueGeneration.current;
+                  O("agencyApprovals");
+                }}
+                openPrep={() => {
+                  if (busy || modal || document.hidden) return;
+                  ++seq.current;
+                  ++queueGeneration.current;
+                  O("prep");
+                }}
+                verifyGroups={verifyGroups}
+                openHealth={resolveMatch ? () => toggleHealth(true) : null}
+                showBrief={showBrief}
+                resolveMatch={resolveMatch}
+                {...shared}
+                onRoster={M}
+                onRevoked={agencyEnded}
+                dashboard={dashboard}
+                cancelNavigation={() => {
+                  ++queueGeneration.current;
+                }}
+                dashboardView={dashboardView}
+                setDashboardView={setDashboardView}
+                change={change}
+                modal={modal}
+              />
+            </>
           ) : previewCalendar && calendarError ? (
             <Empty
               title={
@@ -2175,7 +2191,18 @@ function App() {
           ) : page === "Media library" ? (
             <Library {...shared} />
           ) : page === "Social accounts" ? (
-            <Accounts {...shared} />
+            <Accounts
+              key={c.id}
+              {...shared}
+              onConnected={() =>
+                M((prev) => ({
+                  ...prev,
+                  clients: prev.clients.map((x) =>
+                    x.id === c.id ? { ...x, connected: true } : x,
+                  ),
+                }))
+              }
+            />
           ) : page === "Brand profile" ? (
             <Brand key={c.id} {...shared} dirtyKit={dirtyKit} />
           ) : (
@@ -2380,6 +2407,24 @@ function App() {
             closeSync();
             window.scrollTo(0, 0);
           }}
+        />
+      )}
+      {modal === "add-client" && (
+        <AddClient
+          Modal={Modal}
+          close={close}
+          meta={meta}
+          go={go}
+          busy={busy}
+          add={(input) =>
+            work(async () => {
+              const { id } = await request("/api/agency/clients", input);
+              close();
+              await boot(id);
+              go("Social accounts");
+              notify("Client added. Connect their social accounts next.");
+            })
+          }
         />
       )}
       {modal === "sync" && (
@@ -2880,6 +2925,7 @@ function BrandImport({ meta, close, go, c, C }) {
 }
 
 function ClientDirectory({
+  setup,
   openApprovals,
   openPrep,
   latestQueue,
@@ -3028,6 +3074,7 @@ function ClientDirectory({
   if (dashboard)
     return (
       <Dashboard
+        setup={setup}
         snapshot={snapshot}
         groupProps={{
           busy: busy || refreshing,
@@ -3120,10 +3167,18 @@ function ClientDirectory({
           <small>Saved {new Date(meta.syncedAt).toLocaleDateString()}</small>
         ) : (
           <div className="actions">
-            <button className="btn" onClick={() => O("brands")}>
-              <Brush />
-              Import brand details
-            </button>
+            {!meta.readOnly && (
+              <button className="btn" onClick={() => O("add-client")}>
+                <Plus />
+                Add client
+              </button>
+            )}
+            {(meta.connected.zuops || sources > 0) && (
+              <button className="btn" onClick={() => O("brands")}>
+                <Brush />
+                Import brand details
+              </button>
+            )}
             {previewSync ? (
               <button className="btn" disabled={busy} onClick={previewSync}>
                 <RefreshCw />
@@ -5878,10 +5933,39 @@ function LinkRow({ url, notify, label, onCopy }) {
     </div>
   );
 }
-function Accounts({ c, agency, save, notify, meta, O, go }) {
+function Accounts(props) {
+  const { c, C, agency, save, work, busy, notify, meta, O, go } = props;
   const [url, A] = useState(c.connectUrl || ""),
     [platform, P] = useState("instagram"),
     [profile, Z] = useState(c.profiles[0]);
+  const invitation = {
+    profileId: c.profiles.includes(profile) ? profile : c.profiles[0],
+    platform,
+  };
+  async function connectNow() {
+    // Open the tab during the click, or the browser blocks it as a pop-up.
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    const v = await save("invite", invitation, "", () => {});
+    const link = v?.invites?.[0]?.url;
+    if (!link) return tab?.close();
+    if (tab) tab.location.replace(link);
+    else notify("Your browser blocked the new tab. Open the link below.");
+  }
+  const checkAccounts = () =>
+    work(async () => {
+      const v = await request("/api/change/" + c.id, { action: "accounts" });
+      const count = v.accounts.length - c.accounts.length;
+      C(v);
+      if (v.accounts.length) props.onConnected();
+      notify(
+        count > 0
+          ? count +
+              (count === 1 ? " new account" : " new accounts") +
+              ". You can create a post now."
+          : "No new accounts yet. Finish signing in, then check again.",
+      );
+    });
   return (
     <div className="panels">
       <section className="panel">
@@ -5892,7 +5976,10 @@ function Accounts({ c, agency, save, notify, meta, O, go }) {
             ? "Demo"
             : c.agencyOnly
               ? "Agency only"
-              : c.profiles.length + " Zernio profiles"}
+              : c.profiles.length +
+                (c.profiles.length === 1
+                  ? " Zernio profile"
+                  : " Zernio profiles")}
         </p>
         {c.accounts.length === 0 && <p>No Zernio accounts connected.</p>}
         {[...c.accounts, ...(c.zuAccounts || [])].map((a) => (
@@ -5954,59 +6041,38 @@ function Accounts({ c, agency, save, notify, meta, O, go }) {
               ))}
             {agency && !c.agencyOnly ? (
               <>
-                <p>
-                  Already have a page where this client connects accounts?{" "}
-                  {meta.branding?.connectPortal && (
-                    <>
-                      <a
-                        target="_blank"
-                        rel="noreferrer"
-                        href={meta.branding.connectPortal}
-                      >
-                        Open your connection portal ↗
-                      </a>{" "}
-                    </>
-                  )}
-                  Save its link here and copy it whenever they need it.
-                </p>
-                <label>
-                  Client connect page
-                  <input
-                    type="url"
-                    value={url}
-                    placeholder="https://example.com/connect/…"
-                    onChange={(e) => A(e.target.value)}
-                  />
-                </label>
-                <button
-                  className="btn"
-                  onClick={() =>
-                    save("brand", { connectUrl: url }, "Connect link saved")
-                  }
-                >
-                  Save link
-                </button>
-                {!meta.preview && (
-                  <button className="text" onClick={() => O("share")}>
-                    <Share2 />
-                    Share connection page
-                  </button>
-                )}
-                <hr />
-                <h3>New Zernio invitation</h3>
                 {!meta.connected.zernio ? (
-                  <button className="text" onClick={() => go("Settings")}>
-                    Connect Zernio in Settings <ChevronRight />
-                  </button>
+                  <>
+                    <p>
+                      Zernio connects social accounts and publishes your posts.
+                    </p>
+                    <button
+                      className="btn primary"
+                      onClick={() => go("Settings")}
+                    >
+                      <Link2 />
+                      Connect Zernio in Settings
+                    </button>
+                  </>
                 ) : !c.profiles.length ? (
-                  <button
-                    className="btn"
-                    onClick={() => save("profile", {}, "Profile created")}
-                  >
-                    Create Zernio profile
-                  </button>
+                  <>
+                    <p>This client needs a Zernio profile first. It’s free.</p>
+                    <button
+                      className="btn primary"
+                      onClick={() =>
+                        save("profile", {}, "Profile created", () => {})
+                      }
+                    >
+                      Create Zernio profile
+                    </button>
+                  </>
                 ) : (
                   <>
+                    <p>
+                      Choose a network, then sign in yourself or send{" "}
+                      {workspaceTitle(c.name)} a private link. Passwords are
+                      never shared with SDM Social.
+                    </p>
                     {c.profiles.length > 1 && (
                       <label>
                         Profile
@@ -6033,21 +6099,99 @@ function Accounts({ c, agency, save, notify, meta, O, go }) {
                         ))}
                       </select>
                     </label>
-                    <button
-                      className="btn primary"
-                      onClick={() =>
-                        save(
-                          "invite",
-                          { profileId: profile || c.profiles[0], platform },
-                          "Invitation created",
-                        )
-                      }
-                    >
-                      <Link2 />
-                      Create link
-                    </button>
+                    {planOnly.includes(platform) && (
+                      <p>
+                        You can plan and approve {platformName(platform)} posts
+                        here, but you’ll need to create the final post in
+                        Zernio.
+                      </p>
+                    )}
+                    <div className="accountActions">
+                      <button
+                        className="btn primary"
+                        disabled={busy}
+                        onClick={connectNow}
+                      >
+                        <ArrowUpRight />
+                        Sign in myself
+                      </button>
+                      <button
+                        className="btn"
+                        disabled={busy}
+                        onClick={() =>
+                          save(
+                            "invite",
+                            invitation,
+                            "Link ready to copy",
+                            () => {},
+                          )
+                        }
+                      >
+                        <Link2 />
+                        Create a link for the client
+                      </button>
+                    </div>
+                    <div className="notice">
+                      <strong>Finished signing in?</strong> Bring the new
+                      account in. This checks only this client.
+                      <div className="accountActions">
+                        <button
+                          className="btn"
+                          disabled={busy}
+                          onClick={checkAccounts}
+                        >
+                          <RefreshCw />
+                          Check for new accounts
+                        </button>
+                      </div>
+                    </div>
+                    <small>
+                      Zernio bills per connected account after the first two.
+                    </small>
                   </>
                 )}
+                <details className="ownPage">
+                  <summary>Share a connection page</summary>
+                  {!meta.preview && (
+                    <button className="text" onClick={() => O("share")}>
+                      <Share2 />
+                      Get one link with every open invitation
+                    </button>
+                  )}
+                  <p>
+                    Already have your own page where this client connects
+                    accounts?{" "}
+                    {meta.branding?.connectPortal && (
+                      <>
+                        <a
+                          target="_blank"
+                          rel="noreferrer"
+                          href={meta.branding.connectPortal}
+                        >
+                          Open your connection portal ↗
+                        </a>{" "}
+                      </>
+                    )}
+                    Save its link here and copy it whenever they need it.
+                  </p>
+                  <label>
+                    Client connect page
+                    <input
+                      type="url"
+                      value={url}
+                      placeholder="https://example.com/connect/…"
+                      onChange={(e) => A(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    className="btn"
+                    onClick={() =>
+                      save("brand", { connectUrl: url }, "Connect link saved")
+                    }
+                  >
+                    Save link
+                  </button>
+                </details>
               </>
             ) : (
               !c.connectUrl &&

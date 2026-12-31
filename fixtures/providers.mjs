@@ -23,6 +23,7 @@ if (process.env.SDM_TEST_IMAGE_GATE === "1" && process.send) {
     return bytes;
   };
 }
+const createdProfiles = [];
 globalThis.fetch = async function (url, options = {}) {
   if (process.env.SDM_TEST_TRACE === "1" && process.send)
     process.send("mock-fetch");
@@ -83,9 +84,33 @@ globalThis.fetch = async function (url, options = {}) {
       const rows = matchingRoster()[pathname.replace(/^\/v2\//, "")];
       if (Array.isArray(rows)) return json({ data: rows });
     }
+    if (pathname === "/v2/profiles" && req.method === "POST") {
+      const { name, timezone } = await req.json();
+      assert.ok(timezone);
+      if (name === "Taken Name")
+        return json(
+          { error: { message: "A profile with this name already exists." } },
+          { status: 409 },
+        );
+      if (name === "Lost Reply") return json({});
+      createdProfiles.push({ id: "added", name, timezone });
+      return json(createdProfiles.at(-1), { status: 201 });
+    }
     if (pathname === "/v2/profiles")
-      return json({ data: [{ id: "one", name: "Acme" }] });
+      return json({
+        data: [{ id: "one", name: "Acme" }, ...createdProfiles],
+      });
     if (req.method === "GET") {
+      const only = new URL(req.url).searchParams.get("profileId");
+      const added = {
+        id: "added-page",
+        platform: "facebook",
+        profileId: "added",
+        username: "harborcoffee",
+        status: "connected",
+      };
+      if (pathname === "/v2/accounts" && only === "added")
+        return json({ data: [added] });
       if (pathname === "/v2/accounts")
         return json({
           data: [
@@ -95,6 +120,7 @@ globalThis.fetch = async function (url, options = {}) {
               profileId: "one",
               status: "connected",
             },
+            ...(createdProfiles.length ? [added] : []),
           ],
         });
       if (pathname === "/v2/connections/invites") return json({ data: [] });

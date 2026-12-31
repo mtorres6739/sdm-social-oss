@@ -1,0 +1,230 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { newClient, addClient, foundAccounts } from "./client-setup.js";
+import { refreshMatches } from "./profile-matches.js";
+import { testApi } from "./fixtures/isolated-api.mjs";
+
+const client = (id, name, accounts = []) => ({
+  id,
+  name,
+  zone: "UTC",
+  profiles: [id],
+  posts: [],
+  accounts,
+});
+const row = (id, profileId, extra = {}) => ({
+  id,
+  profileId,
+  platform: "instagram",
+  username: id,
+  status: "connected",
+  ...extra,
+});
+
+test("a new client needs a distinct name and a real time zone", () => {
+  const clients = [
+    client("a", "Oak Cafe LLC"),
+    { ...client("shared", "Multiple profiles"), agencyOnly: true },
+  ];
+  assert.deepEqual(
+    newClient(clients, { name: "  Pine\nGym ", zone: "America/Denver" }),
+    {
+      name: "Pine Gym",
+      zone: "America/Denver",
+    },
+  );
+  for (const input of [
+    null,
+    {},
+    { name: "x", zone: "UTC" },
+    { name: "!!!", zone: "UTC" },
+    { name: "a".repeat(101), zone: "UTC" },
+    { name: "Pine Gym", zone: "Mars/Base" },
+    { name: ["Pine Gym"], zone: "UTC" },
+  ])
+    assert.throws(() => newClient(clients, input), { status: 400 });
+  assert.throws(() => newClient(clients, { name: "oak cafe", zone: "UTC" }), {
+    status: 409,
+  });
+});
+
+test("an unconfirmed or reused profile never becomes a client", () => {
+  const db = {
+    clients: [client("a", "Oak")],
+    profileHistory: [["profile:old", "a"]],
+  };
+  const before = structuredClone(db);
+  const input = { name: "Pine", zone: "UTC" };
+  for (const profile of [undefined, {}, { id: 4 }, { id: "a" }, { id: "old" }])
+    assert.throws(() => addClient(db, input, profile), { status: 502 });
+  const next = addClient(db, input, { id: "b" });
+  assert.deepEqual(db, before);
+  assert.deepEqual(next.db.profileHistory.at(-1), ["profile:b", "b"]);
+  // It stays an ordinary, unpaused client when the saved data is reloaded.
+  refreshMatches(next.db);
+  assert.equal(next.db.clients[1].matchState, undefined);
+});
+
+test("checking accounts only adds or updates this client's own; moves and matched groups need the full sync", () => {
+  const a = client("a", "Oak", [row("one", "a"), row("gone", "a")]);
+  const b = client("b", "Pine", [row("pine", "b")]);
+  const db = { clients: [a, b], profileHistory: [["account:lent", "b"]] };
+  const before = structuredClone(db);
+  const result = foundAccounts(db, a, [
+    row("one", "a", { needsReconnection: true, username: "renamed" }),
+    row("new", "a"),
+    row("other", "b"),
+  ]);
+  assert.deepEqual(db, before);
+  assert.deepEqual(
+    result.added.map((x) => x.id),
+    ["new"],
+  );
+  assert.deepEqual(
+    result.accounts.map((x) => [x.id, x.status]),
+    [
+      ["one", "Reconnect"],
+      ["gone", "connected"],
+      ["new", "connected"],
+    ],
+  );
+  assert.equal(result.accounts[0].username, "one");
+  for (const id of ["pine", "lent"])
+    assert.throws(() => foundAccounts(db, a, [row(id, "a")]), { status: 409 });
+  assert.throws(() => foundAccounts(db, a, [row("x", "a"), row("x", "a")]), {
+    status: 502,
+  });
+  for (const patch of [
+    { matchState: "confirmed" },
+    { demo: true },
+    { agencyOnly: true },
+    { profiles: [] },
+  ])
+    assert.throws(() => foundAccounts(db, { ...a, ...patch }, []), {
+      status: 409,
+    });
+});
+
+test("isolated API: add a client, invite, bring in its account, and keep it all after a full sync", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "sdm-setup-"));
+  mkdirSync(join(dir, "private"));
+  const seeded = client("one", "Acme");
+  seeded.link = { token: "edit", expires: Date.now() + 360000 };
+  writeFileSync(
+    join(dir, "private/state.json"),
+    JSON.stringify({ clients: [seeded] }),
+  );
+  const api = await testApi(dir, { traceProviders: true });
+  t.after(async () => {
+    await api.stop();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  let cookie = "",
+    calls = 0;
+  api.child.on("message", (m) => {
+    if (m === "mock-fetch") calls++;
+  });
+  async function call(path, body, status = 200, token = "") {
+    const r = await fetch("http://127.0.0.1:" + api.port + "/api/" + path, {
+      method: body ? "POST" : "GET",
+      headers: {
+        "x-sdm": "1",
+        "content-type": "application/json",
+        ...(token ? { "x-client": token } : { cookie }),
+      },
+      body: body && JSON.stringify(body),
+    });
+    if (path === "login") cookie = r.headers.get("set-cookie").split(";")[0];
+    const data = await r.json();
+    assert.equal(r.status, status, data.message || path);
+    return data;
+  }
+  const harbor = { name: "Harbor Coffee", zone: "America/New_York" };
+  await call("agency/clients", harbor, 403);
+  await call("agency/clients", harbor, 403, "edit");
+  await call("login", { password: "temporary-test" });
+  assert.match(
+    (await call("agency/clients", harbor, 409)).message,
+    /Connect Zernio/,
+  );
+  await call("change/one", { action: "accounts" }, 409);
+  assert.equal(calls, 0);
+  await call("keys", { ZERNIO_API_KEY: "test-private-key" });
+  calls = 0;
+  await call("agency/clients", { ...harbor, zone: "Nowhere" }, 400);
+  await call("agency/clients", { ...harbor, name: "ACME, LLC" }, 409);
+  await call("change/one", { action: "accounts" }, 403, "edit");
+  assert.equal(calls, 0);
+  assert.match(
+    (await call("agency/clients", { ...harbor, name: "Taken Name" }, 502))
+      .message,
+    /already exists/,
+  );
+  await call("agency/clients", { ...harbor, name: "Lost Reply" }, 502);
+  assert.equal((await call("clients")).clients.length, 1);
+
+  const { id } = await call("agency/clients", harbor, 201);
+  assert.equal(id, "added");
+  const roster = (await call("clients")).clients.find((c) => c.id === id);
+  assert.equal(roster.name, "Harbor Coffee");
+  assert.equal(roster.connected, false);
+  const invited = await call("change/added", {
+    action: "invite",
+    input: { profileId: "added", platform: "facebook" },
+  });
+  assert.equal(invited.invites[0].url, "https://example.org/invitation");
+  const ready = await call("change/added", { action: "accounts" });
+  assert.deepEqual(ready.accounts, [
+    {
+      id: "added-page",
+      platform: "facebook",
+      profileId: "added",
+      displayName: "harborcoffee",
+      username: "harborcoffee",
+      status: "connected",
+    },
+  ]);
+  assert.deepEqual(ready.invites, []);
+  assert.equal(ready.zone, "America/New_York");
+  assert.equal(ready.matchState, undefined);
+  assert.equal(
+    (await call("change/added", { action: "accounts" })).accounts.length,
+    1,
+  );
+  const saved = JSON.parse(
+    gunzipSync(readFileSync(join(dir, "private/state.json.gz"))),
+  );
+  assert.deepEqual(
+    saved.profileHistory.filter(([, owner]) => owner === "added"),
+    [
+      ["profile:added", "added"],
+      ["account:added-page", "added"],
+    ],
+  );
+  const impact = await call("agency/sync-impact");
+  await call("sync", {
+    confirm: true,
+    revision: impact.revision,
+    expires: impact.expires,
+  });
+  const synced = await call("client/added");
+  assert.equal(synced.name, "Harbor Coffee");
+  assert.equal(synced.zone, "America/New_York");
+  assert.equal(synced.matchState, undefined);
+  assert.deepEqual(synced.accounts, ready.accounts);
+  assert.equal(
+    (await call("clients")).clients.filter((c) => c.name === "Harbor Coffee")
+      .length,
+    1,
+  );
+});

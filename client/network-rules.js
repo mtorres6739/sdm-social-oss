@@ -372,6 +372,8 @@ export function editionIssue(c, p) {
     return "Check duplicate platform versions.";
   return familyIssues(c, rows, p.sourcePost)[0][0] || "";
 }
+// These need options this app doesn’t collect yet, such as a Pinterest board.
+export const planOnly = ["tiktok", "snapchat", "pinterest", "youtube"];
 export function publishIssue(c, p) {
   const networks = networkNames(c, p);
   if (networks.length > 1)
@@ -383,7 +385,7 @@ export function publishIssue(c, p) {
   if (issue) return issue;
   if (p.media?.some(movie))
     return "Video is available for editing and review only. Live upload is not enabled.";
-  if (["tiktok", "snapchat", "pinterest", "youtube"].includes(key))
+  if (planOnly.includes(key))
     return "Finish this network’s publishing options in Zernio.";
   return "";
 }

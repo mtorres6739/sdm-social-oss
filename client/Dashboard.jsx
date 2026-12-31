@@ -189,6 +189,7 @@ function Timeline({ data, day, choose }) {
 }
 
 export default function Dashboard({
+  setup = false,
   snapshot,
   groupProps,
   openHealth,
@@ -391,6 +392,8 @@ export default function Dashboard({
     </div>
   );
   const sync = meta.syncedAt && new Date(meta.syncedAt);
+  // The setup guide above already explains what to do next.
+  if (!items.length && setup) return null;
   if (!items.length)
     return (
       <div className="dashEmpty">

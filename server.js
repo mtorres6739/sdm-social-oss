@@ -141,6 +141,7 @@ import {
 } from "./client/network-additions.js";
 import { savedEditions, canEdit } from "./client/editions.js";
 import { agencyBranding } from "./branding.js";
+import { newClient, addClient, foundAccounts } from "./client-setup.js";
 import { scheduledImages } from "./client/image-actions.js";
 import {
   editionIssue,
@@ -628,16 +629,27 @@ app.get("/api/clients", (req, res) =>
           syncedAt: db.syncedAt,
           clients: db.clients
             .filter(req.allowed)
-            .map(({ name, id, demo, workspace, profiles, agencyOnly }) => ({
-              ...(req.agency && !preview && !readOnly && !demo && !agencyOnly
-                ? { healthRef: healthRef(id) }
-                : {}),
-              name,
-              id,
-              demo,
-              workspace: !!workspace,
-              zernio: !!profiles.length,
-            })),
+            .map(
+              ({
+                name,
+                id,
+                demo,
+                workspace,
+                profiles,
+                accounts,
+                agencyOnly,
+              }) => ({
+                ...(req.agency && !preview && !readOnly && !demo && !agencyOnly
+                  ? { healthRef: healthRef(id) }
+                  : {}),
+                name,
+                id,
+                demo,
+                workspace: !!workspace,
+                zernio: !!profiles.length,
+                ...(req.agency ? { connected: accounts.length > 0 } : {}),
+              }),
+            ),
         },
   ),
 );
@@ -884,6 +896,26 @@ app.post("/api/agency/reports/:month/:id", agencyOnly, (req, res) => {
 app.get("/api/agency/clients", (req, res) => {
   check(req.agency, "Agency access required.", 403);
   res.json(clientSummary(db.clients));
+});
+// Zernio creates the client; nothing is saved here until it confirms.
+app.post("/api/agency/clients", agencyOnly, async (req, res) => {
+  check(!readOnly, "Adding clients requires a writable workspace.", 403);
+  check(!busy.size, "Finish the current update first.", 409);
+  check(connected().zernio, "Connect Zernio in Settings first.", 409);
+  const input = newClient(db.clients, req.body);
+  busy.add("*");
+  try {
+    const { data } = await zernio("profiles", "POST", {
+      name: input.name,
+      timezone: input.zone,
+    });
+    const next = addClient(db, input, data);
+    save(next.db);
+    db = next.db;
+    res.status(201).json({ id: next.client.id });
+  } finally {
+    busy.delete("*");
+  }
 });
 function view(req, c) {
   // The agency calendar needs neither the full edit history nor assets.
@@ -1597,6 +1629,23 @@ app.post("/api/change/:id", async (req, res) => {
       );
       check(invite, "Check your invitations in Zernio.");
       c.invites = [invite, ...(c.invites || [])];
+    } else if (action === "accounts") {
+      check(req.agency && !preview, "Agency access required.", 403);
+      check(connected().zernio, "Connect Zernio in Settings first.", 409);
+      foundAccounts(db, c, []);
+      const rows = [];
+      for (const id of c.profiles)
+        rows.push(
+          ...(await listAll("accounts?profileId=" + encodeURIComponent(id))),
+        );
+      const invites = await listAll("connections/invites");
+      requireCurrent(req, c);
+      const { accounts, added } = foundAccounts(db, c, rows);
+      c.accounts = accounts;
+      c.invites = activeInvites(invites, c.profiles);
+      for (const a of added)
+        if (!db.profileHistory.some(([key]) => key === "account:" + a.id))
+          db.profileHistory.push(["account:" + a.id, c.id]);
     } else if (action === "profile") {
       check(
         req.agency && !c.demo && !c.profiles.length,
