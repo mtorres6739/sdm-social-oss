@@ -1,6 +1,6 @@
 # SDM Social
 
-**Plan, review and schedule social posts for many clients from one place.** SDM Social is a self-hosted app for agencies and freelancers. The idea: managing 100 clients should feel like managing one agency, not logging into 100 separate accounts.
+**Plan, review and schedule social posts for many clients from one place.** SDM Social is a free, self-hosted app for agencies and freelancers, built to work with [Zernio](https://zernio.com), the service that connects to social networks and publishes. The idea: managing 100 clients should feel like managing one agency, not logging into 100 separate accounts.
 
 ![The agency dashboard, showing what needs attention across all clients](docs/images/dashboard.png)
 
@@ -34,16 +34,21 @@ Open <http://localhost:5173> and choose **Calendar**. You'll see Sunny Side Bake
 
 ## Use it with real accounts
 
-SDM Social doesn't connect to the social networks itself. It uses two outside services, each with its own account, terms and pricing:
+**You need a Zernio account to schedule real posts.** SDM Social is where you plan and approve; Zernio connects to the networks and publishes. You pay Zernio directly for the social accounts you connect, and the first two are free as of December 2026. ZUOPS is optional.
 
 | Service                      | What it's for                                         | Needed?                         |
 | ---------------------------- | ----------------------------------------------------- | ------------------------------- |
 | [Zernio](https://zernio.com) | Connects social accounts, imports posts and publishes | **Yes**, to schedule real posts |
 | [ZUOPS](https://zuops.com)   | Client workspaces, brand details and AI captions      | Optional                        |
 
-1. Set a password under **Settings**. The app then asks for it at every sign-in.
-2. Choose **Connect Zernio**, and **Connect ZUOPS** if you use it.
-3. Choose **Review sync impact**, check the summary and confirm. Your clients and their posts appear.
+1. In Zernio, create a profile for each client, set its time zone and connect their social accounts.
+2. In SDM Social, open **Settings** and set a password.
+3. Choose **Connect Zernio** and approve access.
+4. Choose **Review sync impact**, check the summary and confirm. Your clients and their posts appear.
+
+**[Follow the Zernio setup guide](docs/ZERNIO.md)** for each step, inviting clients, a safe test and a list of which Zernio features the app uses.
+
+SDM Social is independent and not affiliated with Zernio or ZUOPS.
 
 To run it for a team, follow the [deployment guide](docs/DEPLOYMENT.md) for Vercel or your own server.
 
@@ -66,13 +71,14 @@ Replace `client/public/mark.svg` to use your own icon. Every setting is listed i
 - **One agency per installation.** Everyone at the agency shares one password. There are no separate staff accounts yet.
 - **Clients come from Zernio or ZUOPS.** You can't create a real client by hand inside the app.
 - **Video is for planning and review only.** Live scheduling supports photos and text.
-- **TikTok, Pinterest, YouTube and Snapchat** posts can be prepared here, but must be finished in Zernio.
+- **TikTok, Pinterest, YouTube and Snapchat** posts can be planned and approved here, but you have to create the final post in Zernio.
 - **Reports show saved publishing activity**, not reach, clicks or engagement.
 - **AI illustrations** need a desktop Chrome browser with on-device AI. AI captions need ZUOPS. Everything else works without AI.
 - Network limits change. Check important posts on the network itself.
 
 ## Learn more
 
+- [Zernio setup](docs/ZERNIO.md): connect real accounts and test safely
 - [User guide](docs/USER-GUIDE.md): every screen, step by step
 - [Deployment guide](docs/DEPLOYMENT.md): Vercel, your own server, settings and backups
 - [Architecture](docs/ARCHITECTURE.md): how the code is organized

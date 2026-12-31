@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import { agencyBranding, defaultZone } from "./branding.js";
+import { directory } from "./providers.js";
 import { testApi } from "./fixtures/isolated-api.mjs";
 
 test("branding has neutral defaults and accepts only plain labels, a secure portal and a real time zone", () => {
@@ -75,6 +76,40 @@ test("guests see the agency name only; the home workspace, operator and portal n
     homeClient: "North Studio LLC",
     connectPortal: "https://connect.example.test/",
   });
+});
+
+test("without ZUOPS, each client keeps the time zone saved on its Zernio profile", () => {
+  const clients = directory(
+    {
+      workspaces: [],
+      profiles: [
+        { id: "east", name: "Oak Cafe", timezone: "America/New_York" },
+        { id: "none", name: "Pine Gym", timezone: null },
+        { id: "bad", name: "Elm Books", timezone: "Mars/Base" },
+      ],
+      accounts: [],
+      posts: [
+        {
+          id: "post",
+          status: "scheduled",
+          scheduledFor: "2027-01-15T14:00:00.000Z",
+          content: "Hello",
+          platforms: [
+            { accountId: "a", profileId: "east", platform: "facebook" },
+          ],
+        },
+      ],
+    },
+    [],
+  );
+  const zone = (id) => clients.find((c) => c.id === id).zone;
+  assert.equal(zone("east"), "America/New_York");
+  assert.equal(zone("none"), "UTC");
+  assert.equal(zone("bad"), "UTC");
+  assert.equal(
+    clients.find((c) => c.id === "east").posts[0].when,
+    "2027-01-15T09:00",
+  );
 });
 
 test("private aliases join differently named businesses and malformed files stop the import", () => {

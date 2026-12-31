@@ -6,7 +6,7 @@ import { DateTime } from "luxon";
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { sampleDemo, bakery } from "./demo.js";
-import { defaultZone } from "./branding.js";
+import { defaultZone, validZone } from "./branding.js";
 export const requireOk = (ok, msg, status = 400) => {
   if (!ok) throw Object.assign(new Error(msg), { status });
 };
@@ -131,7 +131,8 @@ export function directory(
       c = {
         id: p.id,
         name,
-        zone: defaultZone(),
+        // Agencies without ZUOPS set each time zone on the Zernio profile.
+        zone: validZone(p.timezone) || defaultZone(),
         accounts: [],
         profiles: [],
         posts: [],

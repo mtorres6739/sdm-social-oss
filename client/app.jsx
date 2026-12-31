@@ -6338,6 +6338,21 @@ function Integration({ name, meta, work, notify, boot }) {
               }[mode]
             }
           </small>
+          <small>
+            {name === "zernio" ? (
+              <>
+                Needed for real posts. Connects social accounts, schedules and
+                publishes.{" "}
+                {mode === "offline" && (
+                  <a href="https://zernio.com" target="_blank" rel="noreferrer">
+                    Create a Zernio account ↗
+                  </a>
+                )}
+              </>
+            ) : (
+              "Optional. Adds client workspaces, brand details and AI captions."
+            )}
+          </small>
         </div>
         {!meta.preview &&
           (mode === "oauth" ? (

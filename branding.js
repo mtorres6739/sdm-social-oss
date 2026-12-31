@@ -32,6 +32,9 @@ export function agencyBranding(env = process.env) {
 
 // Used only when a provider record has no time zone of its own.
 export function defaultZone(env = process.env) {
-  const zone = label(env.AGENCY_TIME_ZONE);
-  return IANAZone.isValidZone(zone) ? zone : "UTC";
+  return validZone(env.AGENCY_TIME_ZONE) || "UTC";
+}
+export function validZone(value) {
+  const zone = label(value);
+  return IANAZone.isValidZone(zone) ? zone : "";
 }
