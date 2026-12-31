@@ -1,0 +1,232 @@
+.calendarCheck,
+.calendarJump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.checkText {
+  flex: 1 1 360px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.checkText h2 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: -0.025em;
+}
+.checkText p {
+  margin: 4px 0 0;
+}
+.checkText .text {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.checkControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.checkControls select {
+  width: min(240px, 100%);
+  min-width: 0;
+}
+.savedCalendar .day {
+  cursor: default;
+}
+.savedCalendar .tiletext {
+  text-align: left;
+  line-height: 1.25;
+  min-height: 66px;
+}
+.savedCaption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.savedCalendar .tiletext strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.previewCard {
+  max-width: 500px;
+  margin: 0 auto 22px;
+}
+.previewCard .feedTabs {
+  margin: 14px 0 9px;
+  gap: 7px;
+}
+.previewCard .feedTabs .badge {
+  margin-right: auto;
+}
+.photoAnnouncement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.heldPhoto {
+  display: grid;
+  min-height: 100px;
+  place-items: center;
+  background: var(--soft);
+  color: #565861;
+}
+.heldPhoto.thumb {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.tileHidden,
+.mediaFailure,
+.failedPhoto {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 550;
+  text-align: center;
+  text-indent: 0;
+}
+.tileHidden {
+  background: var(--peach);
+  color: #92320e;
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+.placeholder.mediaFailure,
+.mediaFailure,
+.failedPhoto {
+  flex-direction: column;
+  color: #606470;
+  line-height: 1.25;
+}
+.failedPhoto {
+  gap: 8px;
+  padding: 14px;
+  font-size: 14px;
+}
+.mediaFailure > span {
+  display: none;
+}
+.feedFiles .mediaFailure > span {
+  display: block;
+}
+.calendar .tile {
+  container-type: inline-size;
+}
+@container (max-width: 76px) {
+  .tileHidden {
+    gap: 2px;
+    font-size: 10px;
+  }
+  .tileHidden > span {
+    display: none;
+  }
+}
+@container (min-width: 110px) {
+  .mediaFailure > span {
+    display: block;
+  }
+}
+.savedCalendar .tiletext.withPhoto {
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.savedCalendar .withPhoto strong {
+  padding: 3px 5px;
+  margin: 0;
+}
+.savedCalendar .withPhoto img {
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  width: 100%;
+}
+.savedPreview .heldAttachments {
+  padding: 12px 15px;
+  background: var(--soft);
+  margin-bottom: 10px;
+}
+.savedPreview > p {
+  font-size: 13px;
+  color: #606470;
+  text-align: center;
+}
+.savedPreview .feedCaption {
+  color: #242429;
+}
+.savedPreview .feedMeta strong {
+  display: block;
+}
+.savedPreview small {
+  overflow-wrap: anywhere;
+}
+.savedCalendar .tiletext strong span + span {
+  display: none;
+}
+@media (max-width: 680px) {
+  .calendar .moreWord {
+    display: none;
+  }
+  .checkControls,
+  .checkControls select {
+    width: 100%;
+  }
+  .checkText .text {
+    font-size: 12px;
+  }
+  .calendarCheck {
+    padding: 12px;
+  }
+  .savedCalendar .tiletext {
+    min-height: 42px;
+    padding: 3px;
+    font-size: 9px;
+  }
+  .savedCalendar .tiletext strong span:first-child {
+    display: none;
+  }
+  .savedCalendar .tiletext strong span + span {
+    display: block;
+  }
+  .savedCalendar .tiletext strong {
+    text-align: center;
+    margin-bottom: 1px;
+    font-size: 8px;
+  }
+  .savedCalendar .tilefoot .dot {
+    top: auto;
+    bottom: 3px;
+  }
+}
+@media print {
+  body:has(.savedCalendar) > * {
+    display: none !important;
+  }
+}

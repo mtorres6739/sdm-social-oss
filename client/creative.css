@@ -1,0 +1,387 @@
+.csOpen.btn {
+  color: #b03d1f;
+  background: #fff5ef;
+  border-color: #ffd9ca;
+}
+.csOpen.btn:hover {
+  background: #ffeadf;
+}
+.cs,
+.csIdentity {
+  min-width: 0;
+  --cs-dark: #22252b;
+  --cs-muted: #636671;
+}
+.cs {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.csTop,
+.csPalette,
+.csBtns,
+.csSwitch,
+.csFooter,
+.csIdentity h3,
+.csColorRow div > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.csTop,
+.csFooter {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.csBtns {
+  flex-wrap: wrap;
+}
+.csTop,
+.csTop span,
+.cs small,
+.csKitForm small,
+.csCredits p {
+  font-size: 12px;
+  color: var(--cs-muted);
+  line-height: 1.45;
+}
+.cs .text,
+.csIdentity .text {
+  font-size: 12.5px;
+  color: #ba391a;
+  min-height: 26px;
+}
+.cs .text svg {
+  width: 15px;
+  height: 15px;
+}
+.csWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.csPreview,
+.csForm,
+.csKitForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+  min-width: 0;
+}
+.csPreview {
+  gap: 9px;
+}
+.csPaper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border: 1px solid #e3e5ea;
+  background: #f4f5f7;
+  border-radius: 13px;
+  min-width: 0;
+  min-height: 232px;
+}
+.csPaper canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(46vh, 420px);
+  box-shadow: 0 2px 9px #0002;
+}
+.csWarning {
+  position: absolute;
+  inset: auto 22px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+  color: #8a3419;
+  overflow-wrap: anywhere;
+}
+.csForm label,
+.csKitForm label,
+.csForm input,
+.csKitForm input,
+.csKitForm select,
+.csForm textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+.csForm label:not(.search),
+.csKitForm label:not(.search),
+.csTop strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  gap: 6px;
+  color: var(--cs-dark);
+}
+.csForm textarea,
+.csForm input,
+.csKitForm input,
+.csKitForm select {
+  font-size: 13px;
+  padding: 9px 10px;
+  line-height: 1.4;
+  font-weight: 420;
+}
+.csForm textarea {
+  min-height: 56px;
+  resize: vertical;
+}
+.csPair,
+.csColorRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.csSwitch {
+  padding: 3px;
+  gap: 3px;
+  background: #f1f1f4;
+  border-radius: 10px;
+}
+.csSwitch button {
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  height: 50px;
+  font-size: 12px;
+  font-weight: 560;
+  gap: 3px;
+  color: #5d626d;
+  border-radius: 8px;
+}
+.csSwitch button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #161a2a1f;
+  color: #22232a;
+  font-weight: 630;
+}
+.csSwitch small {
+  font-size: 11px;
+}
+.csSwitch button[aria-pressed="true"] svg {
+  color: var(--accent);
+}
+.csPalette {
+  gap: 6px;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.csPalette i {
+  width: 19px;
+  height: 19px;
+  box-shadow: inset 0 0 0 1px #0001;
+  border-radius: 50%;
+}
+.csPalette .text {
+  margin-left: auto;
+}
+.csPhotos {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 4px 3px 8px;
+  scrollbar-width: thin;
+}
+.csPhotos:empty {
+  display: none;
+}
+.csPhotos button {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 7px;
+  border: 1px solid #0001;
+}
+.csPhotos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.csPhotos button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.csForm label.csCrop,
+.csForm label.csReplace {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+.csForm label.csReplace {
+  margin-top: 7px;
+}
+.csForm .csCrop input {
+  flex: 1;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.csForm .csReplace input {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.csCredits {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+.csCredits summary,
+.csIdentity summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 570;
+}
+.csCredits summary svg {
+  vertical-align: middle;
+  margin: 0 3px;
+}
+.csCredits .csKitForm,
+.csIdentity .csPhotos {
+  margin-top: 12px;
+}
+.csCredits textarea {
+  font-size: 12px;
+  background: var(--soft);
+}
+.csFooter {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  gap: 12px;
+}
+.csFooter small {
+  flex: 1;
+  min-width: 150px;
+}
+.csFooter .btn {
+  min-height: 39px;
+  font-size: 12.5px;
+  padding: 0 12px;
+}
+.csIdentity {
+  margin-bottom: 20px;
+}
+.csKitGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: start;
+}
+.csSwatch {
+  font-family: var(--cs-headline);
+  border-radius: 12px;
+  min-height: 200px;
+  padding: 22px;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  gap: 12px;
+}
+.csSwatch span:first-child {
+  font-size: 32px;
+}
+.csSwatch img {
+  background: white;
+  max-width: 104px;
+  max-height: 52px;
+  object-fit: contain;
+  padding: 5px;
+}
+.csSwatch strong {
+  font-size: 23px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  margin-bottom: auto;
+}
+.csSwatchAccent {
+  font:
+    600 12px "Inter Variable",
+    sans-serif;
+  padding: 7px 13px;
+  border-radius: 18px;
+}
+.csColorRow div > span {
+  margin-top: 6px;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.csColorRow input[type="text"] {
+  flex: 1 1 80px;
+  padding: 8px 5px;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.csKitForm input[aria-invalid="true"] {
+  border-color: var(--accent);
+}
+.csColorRow input[type="color"] {
+  width: 42px;
+  height: 38px;
+  padding: 2px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.csIdentity small {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1050px) {
+  .csKitGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .csKitForm:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 720px) {
+  .csWorkspace,
+  .csKitGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .csPaper {
+    padding: 10px;
+  }
+  .csPaper canvas {
+    max-height: 340px;
+  }
+  .csForm input,
+  .csKitForm input,
+  .csForm textarea,
+  .csKitForm select {
+    font-size: 16px;
+  }
+  .csTop,
+  .csFooter {
+    gap: 7px;
+  }
+  .csFooter .csBtns {
+    width: 100%;
+  }
+  .csFooter .btn {
+    flex: auto;
+    min-height: 42px;
+    padding: 0 7px;
+  }
+  .cs .text {
+    min-height: 34px;
+  }
+}
+@media (max-width: 385px) {
+  .csPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .csSwitch button {
+    font-size: 11px;
+  }
+  .csFooter .btn {
+    width: 100%;
+  }
+}

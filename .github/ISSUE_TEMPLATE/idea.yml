@@ -1,0 +1,13 @@
+name: Idea
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: What are you trying to get done? }
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      {
+        label: What would help?,
+        description: "Describe the outcome. A rough sketch is fine.",
+      }

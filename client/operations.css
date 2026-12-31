@@ -1,0 +1,321 @@
+.monthInputs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  gap: 19px;
+}
+.coverageHead,
+.monthActions,
+.needList,
+.horizons,
+.dateChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.coverageHead {
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 18px 0 12px;
+}
+.coverageHead small,
+.monthPreview small,
+.monthActions small,
+.monthContext small {
+  display: block;
+  margin-top: 4px;
+  color: #60616d;
+  line-height: 1.45;
+  font-size: 13px;
+}
+.horizons {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+}
+.horizons button,
+.needList button,
+.weekdays button {
+  font-size: 13px;
+  font-weight: 540;
+  color: #51535f;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 7px;
+}
+.horizons button:hover,
+.needList button:hover,
+.weekdays button:hover {
+  background: #efeff1;
+}
+.horizons button[aria-pressed="true"] {
+  background: white;
+  color: #21212a;
+  box-shadow: 0 1px 3px #19193524;
+}
+.needList {
+  gap: 5px 6px;
+  margin-bottom: 15px;
+}
+.needList button,
+.weekdays button {
+  border: 1px solid var(--line);
+}
+.needList strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.needList button[aria-pressed="true"],
+.weekdays button[aria-pressed="true"] {
+  background: var(--peach);
+  border-color: #ffab94;
+  color: #a23415;
+}
+.scheduleCell {
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.scheduleCell strong {
+  font-weight: 590;
+}
+.scheduleCell small {
+  display: block;
+  color: #60616d;
+}
+.emptySchedule,
+.scheduleCell .emptySchedule,
+.monthFeedback p {
+  color: #a33c20;
+}
+.clientPosts {
+  gap: 5px 12px;
+}
+.directory .toolbar {
+  flex-wrap: wrap;
+  min-height: 0;
+  margin: 18px 0;
+  padding: 0;
+}
+.directory .toolbar .search {
+  flex: 1;
+  max-width: 340px;
+  min-width: 135px;
+}
+.directory .toolbar select {
+  max-width: 100%;
+  flex: none;
+}
+@media (min-width: 1001px) {
+  .clientRow {
+    grid-template-columns:
+      minmax(130px, 1.6fr) minmax(78px, 0.9fr) minmax(134px, 1fr)
+      minmax(105px, 1.2fr) 162px;
+    gap: 12px;
+  }
+}
+@media (max-width: 1000px) {
+  .directory .clientRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 8px;
+    padding: 14px;
+  }
+  .clientRow.labels {
+    display: none;
+  }
+  .clientRow.labels + .clientRow {
+    border-top: 0;
+  }
+  .clientRow .clientName {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .clientRow .channelList {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+    max-width: 125px;
+  }
+  .clientRow .scheduleCell {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .clientRow .clientPosts {
+    grid-column: 1/-1;
+    grid-row: 3;
+  }
+  .clientRow .btn {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 40px;
+  }
+}
+.monthBrief {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 12px;
+}
+.monthBrief label,
+.monthBrief input,
+.monthBrief select,
+.planDays input {
+  min-width: 0;
+  max-width: 100%;
+}
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.weekdays button {
+  padding: 4px 0;
+  min-height: 40px;
+}
+.monthPreview,
+.monthFeedback {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.monthFeedback p,
+.monthPreview p {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.dateChips {
+  gap: 6px;
+  margin-top: 12px;
+}
+.dateChips span {
+  font-size: 12px;
+  font-weight: 510;
+  background: white;
+  border: 1px solid #dedfe4;
+  border-radius: 6px;
+  padding: 5px 7px;
+  color: #3d4050;
+}
+.monthActions {
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.monthActions small {
+  flex: 1;
+  min-width: 195px;
+  margin: 0;
+}
+.monthActions .actions {
+  flex-wrap: wrap;
+}
+.monthContext strong {
+  overflow-wrap: anywhere;
+}
+.monthContext small {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.planItem strong small {
+  display: block;
+  font-weight: 450;
+  margin-top: 4px;
+}
+@media (max-width: 1150px) {
+  .monthButton span {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .monthBrief {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .weekdays {
+    gap: 3px;
+  }
+  .weekdays button {
+    font-size: 12px;
+    min-height: 44px;
+  }
+  .dateChips {
+    gap: 4px;
+  }
+  .dateChips span {
+    font-size: 11px;
+  }
+  .needList button,
+  .horizons button {
+    font-size: 12px;
+    padding: 6px 8px;
+    min-height: 40px;
+  }
+  .clientRow .clientPosts button {
+    min-height: 34px;
+  }
+  .directory .toolbar .search {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .directory .toolbar select {
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+  .monthActions .actions {
+    margin: 0;
+    width: 100%;
+  }
+  .monthActions button {
+    flex: 1;
+    min-height: 44px;
+  }
+  .monthActions .actions .btn {
+    white-space: normal;
+    height: auto;
+  }
+  .planEnd .end {
+    flex-wrap: wrap;
+  }
+  .planRows,
+  .planItem {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .planCompose textarea {
+    min-width: 0;
+  }
+  .planDays {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 390px) {
+  .top .btn.primary svg {
+    display: none;
+  }
+  .top .btn.monthButton,
+  .top .btn.ai {
+    padding: 0 5px;
+  }
+  .weekdays button {
+    font-size: 11px;
+  }
+  .directory .clientRow {
+    padding: 12px 10px;
+  }
+  .clientRow .btn {
+    font-size: 11px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .clientRow .btn svg {
+    width: 14px;
+  }
+}

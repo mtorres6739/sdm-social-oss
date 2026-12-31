@@ -1,0 +1,249 @@
+.prepEntry {
+  color: #ab3714;
+  background: #fff6ef;
+  border-color: #f5d9cb;
+}
+.prepBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #22232a;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.prepBody h3 {
+  font-size: 18px;
+  letter-spacing: -0.035em;
+  font-weight: 670;
+  margin: 2px 0 5px;
+}
+.prepBody p {
+  margin: 0;
+  color: #565c69;
+}
+.prepBody small {
+  display: block;
+  font-size: 12px;
+  color: #626978;
+  line-height: 1.5;
+}
+.prepBody [role="alert"],
+.prepBody .prepNotes {
+  background: #fff7eb;
+  color: #87420b;
+  padding: 10px 13px;
+  border-radius: 8px;
+}
+.prepIntro,
+.prepFoot,
+.prepRow,
+.prepTabs,
+.prepSearch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.prepIntro > div {
+  max-width: 430px;
+}
+.prepIntro label:not(.search) {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.prepIntro select {
+  width: auto;
+  min-height: 37px;
+  padding: 7px 10px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.prepTabs {
+  gap: 5px;
+  justify-content: start;
+  flex-wrap: wrap;
+}
+.prepTabs button {
+  padding: 8px 10px;
+  gap: 5px;
+  border-radius: 8px;
+  color: #505566;
+  background: #f6f6f9;
+  font-size: 12px;
+  font-weight: 540;
+}
+.prepTabs b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 690;
+}
+.prepTabs [aria-pressed="true"] {
+  background: #22232a;
+  color: white;
+}
+.prepList {
+  max-height: 43dvh;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overscroll-behavior: contain;
+}
+.prepList > .text,
+.prepList > p {
+  margin: 15px;
+}
+.prepList li,
+.prepRow {
+  padding: 13px 15px;
+  margin: 0;
+  gap: 12px;
+}
+.prepList > * + * {
+  border-top: 1px solid var(--line);
+}
+.prepRow strong {
+  font-size: 13px;
+  font-weight: 640;
+}
+.prepRow span {
+  flex: 1;
+  min-width: 0;
+}
+.prepRow b {
+  background: #eff8f3;
+  font-size: 12px;
+  color: #225e49;
+  font-variant-numeric: tabular-nums;
+}
+.prepRow input[type="checkbox"] {
+  box-shadow: none;
+  padding: 0;
+  accent-color: var(--accent, #e04823);
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+label.prepRow:not(.search) {
+  flex-direction: row;
+  align-items: center;
+  cursor: pointer;
+}
+label.prepRow:hover {
+  background: #fafafa;
+}
+label.prepRow:has(:checked) {
+  background: #fff7f2;
+}
+.prepInputs > div {
+  display: grid;
+  gap: 6px;
+}
+.prepInputs .text {
+  min-height: 26px;
+  justify-content: flex-end;
+}
+.prepRow .text {
+  flex: none;
+  font-size: 12px;
+}
+.prepList li p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #272932;
+  margin-top: 4px;
+  white-space: pre-wrap;
+}
+.prepList li small {
+  font-weight: 600;
+  color: #535967;
+}
+.prepFoot {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.prepFoot .primary {
+  margin-left: auto;
+}
+.prepResult svg {
+  color: #177153;
+  vertical-align: middle;
+}
+.prepSearch .search {
+  width: 45%;
+  min-width: 0;
+}
+.prepBody :is(button, select, input, .prepList):focus-visible {
+  outline: 2px solid #b03e1a;
+  outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  .prepIntro,
+  .prepSearch {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .prepIntro label,
+  .prepSearch .search {
+    width: 100%;
+  }
+  .prepIntro label {
+    justify-content: space-between;
+  }
+  .prepTabs button {
+    padding: 7px 8px;
+  }
+  .prepRow,
+  .prepList li {
+    padding: 12px 10px;
+    gap: 8px;
+  }
+  .prepRow b {
+    font-size: 11.5px;
+  }
+  .prepBody {
+    gap: 12px;
+  }
+  .prepBody .prepList {
+    max-height: clamp(142px, 94dvh - 515px, 36dvh);
+  }
+  .prepFoot .primary {
+    width: 100%;
+  }
+  .prepIntro > div p {
+    font-size: 12px;
+  }
+  .prepTabs button {
+    font-size: 11.5px;
+  }
+  .prepSearch .search input:not([type="file"]) {
+    font-size: 16px;
+  }
+  .prepFoot .text {
+    margin-left: auto;
+  }
+}
+@media (max-width: 440px) {
+  .commandCenter .prepEntry,
+  .commandCenter .healthEntry {
+    flex: 1;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  .commandCenter .dailyJump {
+    margin: 0;
+  }
+}

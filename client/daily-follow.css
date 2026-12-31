@@ -1,0 +1,130 @@
+.fuProgress,
+.fuTask,
+.fuTask span:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fuProgress {
+  flex-wrap: wrap;
+}
+.fuProgress strong,
+.fuClient > strong {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+.fuProgress progress {
+  accent-color: var(--accent);
+  width: 170px;
+  max-width: 100%;
+  height: 10px;
+}
+.fuProgress progress {
+  appearance: none;
+  background: var(--line);
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fuProgress progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.fuProgress progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.fuClient {
+  padding: 12px 15px 7px;
+}
+.fuTask {
+  padding: 8px 0;
+  width: 100%;
+  text-align: left;
+  font-weight: 550;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+}
+.fuTask + .fuTask {
+  border-top: 1px dashed var(--line);
+}
+.fuTask span:first-child {
+  min-width: 0;
+}
+.fuTask span:last-child,
+.fuBack {
+  color: #ab3714;
+  font-size: 12px;
+  gap: 4px;
+  flex: none;
+}
+.fuTask:hover span:last-child {
+  text-decoration: underline;
+}
+.dailyFollow .fuBack {
+  align-self: flex-start;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.fuReminder,
+.fuNote {
+  padding: 12px 15px;
+  border-radius: 9px;
+  background: #f7f7fa;
+}
+.fuReminder p {
+  margin: 5px 0 10px;
+  user-select: text;
+}
+.fuReminder small,
+.fuNote,
+.fuPosts p + small {
+  margin-top: 8px;
+}
+.fuPosts p {
+  overflow-wrap: anywhere;
+}
+.fuNote strong {
+  font-size: 12px;
+}
+.dailyFollow summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.dailyFollow .fuPosts {
+  max-height: 33dvh;
+}
+@media (max-width: 650px) {
+  .approvalCenter .prepSearch {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .approvalCenter .prepSearch .search {
+    flex: 1;
+    min-width: 140px;
+  }
+  .fuProgress progress {
+    width: 100%;
+  }
+  .fuTask {
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
+  }
+  .fuClient {
+    padding: 10px 12px 4px;
+  }
+  .fuTask span:last-child {
+    min-height: 26px;
+  }
+  .dailyFollow .prepList {
+    max-height: clamp(170px, 36dvh, 340px);
+  }
+  .dailyFollow .prepFoot button {
+    width: 100%;
+  }
+  .dailyFollow .prepFoot {
+    gap: 7px;
+  }
+}

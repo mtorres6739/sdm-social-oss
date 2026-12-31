@@ -1,0 +1,83 @@
+# SDM Social
+
+**Plan, review and schedule social posts for many clients from one place.** SDM Social is a self-hosted app for agencies and freelancers. The idea: managing 100 clients should feel like managing one agency, not logging into 100 separate accounts.
+
+![The agency dashboard, showing what needs attention across all clients](docs/images/dashboard.png)
+
+## What it does
+
+- **One dashboard for every client.** See failed posts, late reviews and empty calendars first, most urgent at the top.
+- **A calendar per client**, in that client's own time zone, with drag-and-drop planning.
+- **A version for each network.** Start with one post and get a separate caption length, style and image size for each of 11 networks. You edit and approve each one.
+- **Simple client approvals.** Send a private review link. Clients approve or ask for changes without an account.
+- **Images in the editor.** Reuse a client's image bank, upload, enlarge to check details, or make branded graphics.
+- **Monthly prep and reports.** Fill next month's gaps with drafts and export a report of what was published.
+
+The app prepares work; **people approve it**. Nothing is approved, scheduled or published on its own.
+
+|                                                                      |                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| ![A month of posts on the client calendar](docs/images/calendar.png) | ![One post adapted for several networks](docs/images/platforms.png) |
+
+## Try it in two minutes
+
+You need [Node](https://nodejs.org) 22.24 or newer on macOS or Linux. On Windows, use [WSL](https://learn.microsoft.com/windows/wsl/install). No accounts or keys are required.
+
+```bash
+git clone https://github.com/mtorres6739/sdm-social-oss.git
+cd sdm-social-oss
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173> and choose **Calendar**. You'll see Sunny Side Bakery, a practice client with a month of sample posts. Edit, approve and schedule as much as you like: practice posts never go anywhere.
+
+## Use it with real accounts
+
+SDM Social doesn't connect to the social networks itself. It uses two outside services, each with its own account, terms and pricing:
+
+| Service                      | What it's for                                         | Needed?                         |
+| ---------------------------- | ----------------------------------------------------- | ------------------------------- |
+| [Zernio](https://zernio.com) | Connects social accounts, imports posts and publishes | **Yes**, to schedule real posts |
+| [ZUOPS](https://zuops.com)   | Client workspaces, brand details and AI captions      | Optional                        |
+
+1. Set a password under **Settings**. The app then asks for it at every sign-in.
+2. Choose **Connect Zernio**, and **Connect ZUOPS** if you use it.
+3. Choose **Review sync impact**, check the summary and confirm. Your clients and their posts appear.
+
+To run it for a team, follow the [deployment guide](docs/DEPLOYMENT.md) for Vercel or your own server.
+
+## Make it yours
+
+Copy `.env.example` to `.env` and set what you need. The basics:
+
+| Setting              | What it does                                                        |
+| -------------------- | ------------------------------------------------------------------- |
+| `AGENCY_PASSWORD`    | Agency sign-in. Required in production.                             |
+| `AGENCY_NAME`        | Your agency's name on the sign-in page, sidebar and connection page |
+| `OPERATOR_NAME`      | The name shown in the sidebar                                       |
+| `AGENCY_HOME_CLIENT` | The client to open first                                            |
+| `AGENCY_TIME_ZONE`   | Used when a client has no time zone, such as `America/Chicago`      |
+
+Replace `client/public/mark.svg` to use your own icon. Every setting is listed in the [deployment guide](docs/DEPLOYMENT.md#settings).
+
+## Good to know
+
+- **One agency per installation.** Everyone at the agency shares one password. There are no separate staff accounts yet.
+- **Clients come from Zernio or ZUOPS.** You can't create a real client by hand inside the app.
+- **Video is for planning and review only.** Live scheduling supports photos and text.
+- **TikTok, Pinterest, YouTube and Snapchat** posts can be prepared here, but must be finished in Zernio.
+- **Reports show saved publishing activity**, not reach, clicks or engagement.
+- **AI illustrations** need a desktop Chrome browser with on-device AI. AI captions need ZUOPS. Everything else works without AI.
+- Network limits change. Check important posts on the network itself.
+
+## Learn more
+
+- [User guide](docs/USER-GUIDE.md): every screen, step by step
+- [Deployment guide](docs/DEPLOYMENT.md): Vercel, your own server, settings and backups
+- [Architecture](docs/ARCHITECTURE.md): how the code is organized
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+
+## License
+
+[Apache 2.0](LICENSE). You can use, change and sell it, including commercially, as long as you keep the notices. The license doesn't cover project or company names and logos: see [TRADEMARKS.md](TRADEMARKS.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

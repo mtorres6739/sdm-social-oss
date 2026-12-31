@@ -1,0 +1,24 @@
+name: Something isn't working
+description: Report a bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please use made-up data. Don't include client names, captions, sharing links or keys. Report security problems privately from the Security tab."
+  - type: textarea
+    attributes:
+      {
+        label: What happened?,
+        description: "What did you do, what did you expect, and what happened instead?",
+      }
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      {
+        label: How are you running it?,
+        options: [Practice mode, Local server, Vercel, Other],
+      }
+    validations: { required: true }
+  - type: input
+    attributes:
+      { label: Version, description: "Commit, Node version and browser" }

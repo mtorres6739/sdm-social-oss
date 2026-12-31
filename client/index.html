@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>SDM Social</title>
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body style="margin: 0">
+    <div id="root">
+      <div id="entry">
+        <section>
+          <b><img src="/mark.svg" alt="" width="32" /> SDM Social</b>
+          <h1>Welcome</h1>
+          <p role="status">Opening your workspace…</p>
+          <form hidden method="post" action="/api/login">
+            <label
+              >Agency password<input
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                required
+                maxlength="512"
+            /></label>
+            <button>Sign in</button>
+          </form>
+          <a
+            hidden
+            href="https://vercel.com/dashboard"
+            target="_blank"
+            rel="noreferrer"
+            >Open Vercel ↗</a
+          >
+          <button hidden id="retry">Check again</button>
+          <button hidden id="practice">Explore the practice calendar →</button>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="/entry.js"></script>
+  </body>
+</html>

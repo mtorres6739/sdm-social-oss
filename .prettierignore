@@ -1,0 +1,8 @@
+dist
+private
+plugins
+node_modules
+package-lock.json
+LICENSE
+index.html
+!client/index.html

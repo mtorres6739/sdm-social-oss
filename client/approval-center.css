@@ -1,0 +1,130 @@
+.approvalCenter .acList {
+  max-height: 44dvh;
+}
+.acActions,
+.acSelect,
+.acFill > div,
+.acPhotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.acActions {
+  flex-direction: column;
+  align-items: end;
+}
+.acSelect button:last-child {
+  margin-left: auto;
+}
+.acActions .text,
+.acSelect .text {
+  font-size: 12px;
+  color: #af3619;
+}
+.acList .prepRow > span,
+.acCopy {
+  display: block;
+  min-width: 0;
+}
+.acList .prepRow strong {
+  font-size: 14px;
+}
+.acList .prepRow small {
+  margin: 2px 0;
+  line-height: 1.4;
+}
+.acCopy {
+  margin: 4px 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.approvalCenter .acIssue {
+  color: #a83320;
+  font-weight: 560;
+}
+.acFill {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 12px 10px;
+}
+.acFill legend {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.acFill > div {
+  max-height: 110px;
+  overflow: auto;
+  padding: 6px 2px;
+}
+.acFill label:not(.search) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.acFill input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  flex: none;
+  box-shadow: none;
+}
+.acSummary li {
+  list-style: none;
+  display: block;
+}
+.acSummary p.acCopy {
+  margin: 4px 0 8px;
+}
+.acSummary summary {
+  cursor: pointer;
+}
+.acPhotos img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 255px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.approvalCenter button:focus-visible,
+.approvalCenter summary:focus-visible {
+  outline: 2px solid #ac3919;
+  outline-offset: 1px;
+}
+@media (max-width: 650px) {
+  .approvalCenter .acList {
+    max-height: clamp(170px, 92dvh - 498px, 40dvh);
+  }
+  .acList div.prepRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .acActions {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .acActions .text,
+  .acSelect .text {
+    min-height: 30px;
+  }
+  .acSelect button:last-child {
+    margin-left: 0;
+  }
+  .acSelect {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .approvalCenter .prepSearch .search {
+    width: 62%;
+    min-width: 0;
+  }
+}

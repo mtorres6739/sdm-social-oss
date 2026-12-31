@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "crons": [
+    {
+      "path": "/api/agency/website-worker",
+      "schedule": "0 12 * * *"
+    }
+  ],
+  "functions": {
+    "api/sdm.js": {
+      "includeFiles": "{private/brands.json,private/aliases.json,private/import.json,private/history-*.json,certs/supabase-ca.crt}",
+      "excludeFiles": "{private/*.html,private/access.*,private/state.*,private/media/**,plugins/**,dist/**}",
+      "maxDuration": 180
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/sdm?__sdm_path=api/:path*"
+    },
+    {
+      "source": "/media/:path*",
+      "destination": "/api/sdm?__sdm_path=media/:path*"
+    },
+    {
+      "source": "/(dashboard|analytics|calendar|posts|clients|connect|approvals|settings)",
+      "destination": "/index.html"
+    }
+  ]
+}

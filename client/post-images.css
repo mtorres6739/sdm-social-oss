@@ -1,0 +1,253 @@
+.photoExpand {
+  width: 100%;
+  display: block;
+  position: relative;
+  border-radius: 10px;
+  cursor: zoom-in;
+}
+.photoExpand > span {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: #171821d9;
+  color: white;
+  border-radius: 9px;
+  border: 1px solid #ffffff54;
+}
+.photoExpand:is(:hover, :focus-visible) > span {
+  background: #171821;
+}
+dialog.largePhoto {
+  position: fixed;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  background: #14151b;
+  color: white;
+  border: 0;
+}
+dialog.largePhoto[open] {
+  display: flex;
+  flex-direction: column;
+}
+.largePhoto::backdrop {
+  background: #14151b;
+}
+body:has(dialog.largePhoto[open]) {
+  overflow: hidden;
+}
+.photoTools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: #202127;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+}
+.photoTools > div {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.photoTools small {
+  color: #c1c3ce;
+  margin-left: 6px;
+}
+.photoTools button {
+  width: 44px;
+  height: 44px;
+  color: white;
+  border-radius: 8px;
+}
+.photoTools svg {
+  width: 20px;
+  height: 20px;
+}
+.photoTools button:enabled:hover,
+.photoTools button:focus-visible {
+  background: #ffffff26;
+}
+.photoTools button:disabled {
+  opacity: 0.45;
+}
+.photoTools .photoFit {
+  width: 60px;
+  font-variant-numeric: tabular-nums;
+}
+.photoViewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+}
+dialog.largePhoto .photoViewport img {
+  display: block;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  object-fit: contain;
+  background: transparent;
+}
+.imageActions,
+.imageSources,
+.imageDecisions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.imageActions {
+  margin-top: 8px;
+}
+.imageActions small {
+  flex-basis: 100%;
+  line-height: 1.45;
+}
+.stackButtons .btn.changeImage,
+.imageActions .btn {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 6px 10px;
+  gap: 6px;
+  flex: auto;
+}
+.imageActions .btn {
+  white-space: normal;
+}
+.stackButtons .changeImage {
+  margin-right: auto;
+  color: #943210;
+  background: var(--peach);
+  border-color: #f3c8b6;
+}
+.stackButtons .changeImage:hover {
+  background: #ffe3d7;
+}
+.picture:has(.imageActions) .stackItem .stackButtons {
+  margin-top: 8px;
+}
+.reviewMedia .photoExpand {
+  min-width: 0;
+}
+.reviewMedia .photoExpand > img {
+  display: block;
+  width: 100%;
+  max-height: 68dvh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.imagePicker,
+.imageAI {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.imagePicker label,
+.imageAI label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.imagePicker select,
+.imageAI :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.imageAI {
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+}
+.imageAI .picture button.btn {
+  margin-top: 12px;
+}
+.imageComparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 14px;
+}
+.imageComparison strong {
+  display: block;
+  margin-bottom: 8px;
+}
+.imageDecisions {
+  justify-content: flex-end;
+}
+.imageDecisions .btn,
+.imageAI .btn {
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+  padding-block: 8px;
+}
+@media (max-width: 560px) {
+  .photoTools {
+    justify-content: space-between;
+  }
+  .photoTools > div {
+    flex-basis: 100%;
+  }
+  .imageSources .btn,
+  .imageDecisions .btn {
+    width: 100%;
+  }
+  .imageAI {
+    padding: 12px;
+  }
+}
+
+.imageBank {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.imageBank .between {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.imageBank select {
+  width: auto;
+  max-width: 100%;
+  font-size: 13px;
+}
+.bankGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(135px, 100%), 1fr));
+  gap: 14px 10px;
+  align-items: start;
+}
+.bankItem {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.bankItem img,
+.bankItem video,
+.bankItem .placeholder {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: contain;
+  background: var(--line);
+  border-radius: 10px;
+}
+.bankItem small {
+  text-align: center;
+}
+.bankItem button.btn {
+  padding: 6px 8px;
+  font-size: 13px;
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+}

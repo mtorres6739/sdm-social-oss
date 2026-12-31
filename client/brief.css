@@ -1,0 +1,171 @@
+.briefClient {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+.briefClient .dashName {
+  max-width: 100%;
+}
+.briefLink {
+  font-size: 12px;
+  line-height: 1.4;
+  gap: 4px;
+  font-weight: 560;
+  color: #395778;
+  min-height: 26px;
+}
+.briefClient .briefLink {
+  margin-left: 43px;
+}
+.briefLink:hover {
+  text-decoration: underline;
+}
+.dailyReturn .briefLink {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.clientBrief {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.48;
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+  outline: none;
+}
+.briefHead,
+.briefCoverage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.clientBrief h3,
+.clientBrief h5,
+.clientBrief h4,
+.clientBrief p,
+.clientBrief ol {
+  margin: 0;
+}
+.clientBrief h3 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  line-height: 1.26;
+}
+.clientBrief h4 {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--ink);
+}
+.clientBrief h5 {
+  font-weight: 650;
+  font-size: 14px;
+  letter-spacing: -0.012em;
+}
+.clientBrief p,
+.clientBrief small {
+  color: #535966;
+}
+.clientBrief small {
+  font-size: 12px;
+  display: block;
+  margin-top: 6px;
+}
+.briefCoverage {
+  background: #f3f5f9;
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+.clientBrief ol {
+  padding: 0;
+  list-style: none;
+}
+.clientBrief li {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 14px 0;
+}
+.clientBrief li + li {
+  border-top: 1px solid var(--line);
+}
+.clientBrief li:last-child {
+  padding-bottom: 0;
+}
+.clientBrief li strong,
+.briefHistory strong {
+  display: block;
+  font-weight: 610;
+  color: #385579;
+  margin: 3px 0;
+}
+.briefIndex {
+  font-weight: 650;
+  display: grid;
+  place-items: center;
+  height: 24px;
+  background: #fff0e9;
+  color: #a43615;
+  border-radius: 50%;
+}
+.clientBrief .btn {
+  font-size: 12.5px;
+  min-height: 36px;
+}
+.briefHistory {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.clientBrief .briefNotice {
+  color: #794516;
+  background: #fff4e6;
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+@media print {
+  body:has(.clientBrief) > * {
+    display: none !important;
+  }
+  body:has(.clientBrief)::before {
+    content: "Client briefs are private. Open Analytics to print a client report.";
+  }
+}
+@media (max-width: 560px) {
+  .briefClient {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .briefClient .briefLink {
+    margin-left: 0;
+    min-height: 40px;
+    flex: none;
+  }
+  .clientBrief li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 7px;
+  }
+  .clientBrief li button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .briefCoverage {
+    gap: 4px;
+  }
+  .dailyReturn:has(.briefLink) {
+    flex-wrap: wrap;
+  }
+  .dailyReturn:has(.briefLink) span {
+    flex: 1 0 100%;
+    order: 1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

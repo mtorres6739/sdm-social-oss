@@ -1,0 +1,556 @@
+/* The browser's own print command targets the parent, not the isolated
+   report. Don't let it print the operator, side rail or another client. */
+@media print {
+  body:has(.analytics) > * {
+    display: none !important;
+  }
+  body:has(.analytics)::before {
+    content: "Use Print / Save PDF in the report to print one client only.";
+  }
+}
+.analytics {
+  color: #22232a;
+  font-variant-numeric: tabular-nums;
+  margin: auto;
+  max-width: 1440px;
+  padding: 22px 0 40px;
+  container-type: inline-size;
+}
+.analytics b {
+  display: inline;
+  min-width: 0;
+  padding: 0;
+  height: auto;
+  color: inherit;
+  background: none;
+}
+.analytics h2,
+.analytics h3,
+.analytics p {
+  margin: 0;
+}
+.analytics h2 {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.analytics p,
+.reportSync,
+.reportRow small {
+  color: #606470;
+  line-height: 1.55;
+  font-size: 13px;
+}
+.reportBar,
+.reportMonth,
+.reportSync,
+.reportFilters,
+.reportActions,
+.reportSummary,
+.reportQuery,
+.reportQuery label,
+.reportVolume,
+.reportEmpty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.reportBar,
+.reportSync {
+  justify-content: space-between;
+}
+.reportMonth {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.reportPicker,
+.reportCycle,
+.reportDecision,
+.reviewButtons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.reportCycle,
+.reportDecision {
+  margin-top: 20px;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f8f9fb;
+  overflow-wrap: anywhere;
+}
+.reportCycle h3,
+.reportDecision strong {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.reportCycle p,
+.reportDecision p {
+  margin-top: 4px;
+}
+.reportCycle > div,
+.reportDecision > div:first-child {
+  flex: 1;
+  min-width: min(100%, 295px);
+}
+.reportCycle > span,
+.runProgress {
+  font-size: 13px;
+  color: #525866;
+}
+.reportPicker .btn[aria-pressed="true"] {
+  border-color: #ffc8b2;
+  color: #a43615;
+  background: #fff2ec;
+}
+.reportState {
+  display: inline-block;
+  font-style: normal;
+  font-weight: 620;
+  font-size: 12px;
+  color: #375880;
+  margin-top: 5px;
+}
+.rs-changed {
+  color: #aa371e;
+}
+.rs-approved {
+  color: #17624f;
+}
+.rs-blocked {
+  color: #606470;
+}
+.reportDecision .btn,
+.reportActions .btn {
+  font-size: 13px;
+}
+.reportMonth input {
+  height: 37px;
+  max-width: 180px;
+  padding: 0 10px;
+  min-width: 0;
+  font-weight: 550;
+}
+.reportSummary,
+.reportTable {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-top: 18px;
+  overflow: hidden;
+}
+.reportSummary {
+  gap: clamp(16px, 4vw, 68px);
+  padding: 24px 26px;
+}
+.reportSummary strong {
+  font-size: 37px;
+  letter-spacing: -0.055em;
+  font-weight: 640;
+  line-height: 1;
+}
+.reportSummary h3 {
+  font-size: 14px;
+  margin-top: 6px;
+  letter-spacing: -0.026em;
+}
+.reportBasis {
+  flex: 1;
+  min-width: min(270px, 100%);
+  max-width: 610px;
+  border-left: 1px solid var(--line);
+  padding-left: clamp(16px, 4vw, 64px);
+}
+.reportBasis b {
+  font-size: 15px;
+  font-weight: 610;
+  letter-spacing: -0.025em;
+}
+.reportBasis p {
+  margin-top: 5px;
+}
+.reportSync {
+  padding: 10px 0 18px;
+  gap: 4px;
+  font-size: 12px;
+}
+.reportSync .btn {
+  font-size: 12px;
+  height: 33px;
+}
+.reportFilters {
+  gap: 7px;
+}
+.reportFilters button {
+  border-radius: 8px;
+  background: #f5f5f7;
+  color: #484c58;
+  font-size: 13px;
+  font-weight: 530;
+  min-height: 38px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.reportFilters button:hover {
+  background: #ececf0;
+}
+.reportFilters button[aria-pressed="true"] {
+  color: white;
+  background: #28292f;
+}
+.reportFilters b {
+  font-size: 12px;
+  font-weight: 630;
+}
+.reportQuery {
+  padding: 18px 21px 4px;
+}
+.reportQuery h2 {
+  margin-right: auto;
+  font-size: 16px;
+}
+.reportQuery label,
+.reportQuery select {
+  border: 1px solid #dedfe4;
+  border-radius: 8px;
+  padding: 0 11px;
+  font-size: 13px;
+  background: white;
+  height: 36px;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+.reportQuery label:not(.search) {
+  flex-direction: row;
+  align-items: center;
+  font-weight: 400;
+}
+.reportQuery select {
+  width: auto;
+}
+.reportQuery label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.reportQuery input[type="search"] {
+  padding: 0;
+  border: 0;
+  outline: none;
+  width: 150px;
+  min-width: 0;
+  box-shadow: none;
+  height: 30px;
+}
+.reportQuery label svg {
+  color: #696d7a;
+}
+.analytics .reportHint {
+  padding: 3px 21px 14px;
+  font-size: 12px;
+}
+.reportRow {
+  display: grid;
+  gap: 12px;
+  grid-template-columns:
+    minmax(158px, 1.6fr) minmax(100px, 1fr)
+    0.65fr 0.75fr 1fr 121px;
+  align-items: center;
+  padding: 13px 21px;
+  border-top: 1px solid #ececf0;
+  font-size: 13px;
+  text-align: center;
+}
+.reportRow b {
+  font-weight: 610;
+  font-size: 14px;
+}
+.reportRow > div:first-child,
+.reportRow > span:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.reportRow small {
+  font-size: 11.5px;
+  display: block;
+  margin-top: 3px;
+}
+.reportRow > div > span {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+.reportRow:hover {
+  background: #fcfcfd;
+}
+.reportRow.reportColumns {
+  font-size: 12px;
+  font-weight: 550;
+  color: #626573;
+  background: #f8f8fa;
+  padding-block: 11px;
+}
+.reportVolume {
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+.reportVolume i {
+  height: 7px;
+  background: #eff0f4;
+  border-radius: 2px;
+  flex: 1;
+  max-width: 88px;
+  overflow: hidden;
+}
+.reportVolume i:before {
+  display: block;
+  content: "";
+  height: 100%;
+  width: var(--width);
+  background: #3979e7;
+}
+.reportVolume b {
+  min-width: 2ch;
+  text-align: right;
+}
+.reportDown,
+.reportAlert {
+  color: #aa371e;
+  font-weight: 620;
+}
+.reportAlert {
+  background: #fff0eb;
+  border-radius: 6px;
+  justify-self: center;
+  padding: 4px 10px;
+}
+.reportActions {
+  justify-content: flex-end;
+  margin: 20px 0 10px;
+}
+.reportActions button:first-child {
+  margin-right: auto;
+}
+.analytics .reportNote {
+  font-size: 12px;
+  margin: 0 0 13px;
+}
+.reportActions + .reportNote {
+  text-align: right;
+}
+.reportPreview {
+  background: #f5f5f7;
+  border-radius: 14px;
+  padding: 24px;
+  border: 1px solid var(--line);
+}
+.reportPreview iframe {
+  border: 0;
+  box-shadow: 0 2px 10px #15172a10;
+  background: white;
+  display: block;
+  width: 100%;
+  max-width: 890px;
+  margin: auto;
+  height: 780px;
+}
+.reportEmpty {
+  padding: 22px 12px;
+  justify-content: center;
+  color: #606470;
+  text-align: center;
+}
+.reportException {
+  display: grid;
+  grid-template-columns: minmax(165px, 1fr) minmax(0, 2fr) 160px;
+  gap: 24px;
+  align-items: center;
+  padding: 20px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.reportException strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.reportException small,
+.reportException p {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #525866;
+}
+.reportException small {
+  font-size: 12px;
+}
+.exceptionActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+.exceptionActions .btn {
+  width: 100%;
+  justify-content: center;
+}
+.exceptionActions .text {
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  justify-content: center;
+}
+.exceptionActions span {
+  color: #606470;
+  font-size: 13px;
+}
+.reportException button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+@container (max-width:810px) {
+  .reportException {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+  .exceptionActions {
+    align-items: center;
+    flex-flow: row wrap;
+    gap: 8px 16px;
+  }
+  .exceptionActions .btn,
+  .exceptionActions .text {
+    width: auto;
+    min-height: 36px;
+  }
+
+  .reportColumns {
+    display: none;
+  }
+  .reportRow:not(.reportColumns) {
+    grid-template-columns: 1fr 1fr;
+    padding: 18px;
+    gap: 13px;
+    text-align: left;
+  }
+  .reportRow > div > span {
+    position: static;
+    clip-path: none;
+    height: auto;
+    width: auto;
+    color: #606470;
+    font-size: 12px;
+    font-weight: 450;
+  }
+  .reportVolume i {
+    display: none;
+  }
+  .reportRow .btn {
+    grid-area: 1/2;
+    justify-self: end;
+  }
+  .reportRow > div:not(:first-child) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    justify-self: stretch;
+    padding: 0;
+    background: none;
+  }
+  .reportPreview {
+    padding: 8px;
+  }
+  .reportHint {
+    margin-top: 6px;
+  }
+}
+@container (max-width:610px) {
+  .reportSummary {
+    padding: 18px;
+  }
+  .reportBasis {
+    border: 0;
+    padding: 0;
+    flex-basis: 100%;
+  }
+  .reportQuery h2 {
+    width: 100%;
+  }
+  .reportQuery label {
+    flex: 1;
+    min-width: 136px;
+  }
+  .reportQuery input[type="search"] {
+    flex: 1;
+    width: 100px;
+  }
+  .reportFilters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .reportFilters button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 6px 9px;
+    text-align: left;
+  }
+  .reportBar {
+    gap: 16px;
+  }
+  .reportPreview {
+    padding: 0;
+  }
+  .reportActions {
+    justify-content: flex-start;
+  }
+  .reportActions + .reportNote {
+    text-align: left;
+  }
+  .reportRow .btn {
+    padding: 0 8px;
+  }
+}
+@container (max-width:365px) {
+  .reportRow:not(.reportColumns) {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .reportRow .btn {
+    grid-area: auto;
+    margin-top: 4px;
+    justify-self: stretch;
+    justify-content: center;
+  }
+  .reportMonth {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .reportMonth input {
+    flex: 1;
+  }
+  .reportQuery select {
+    width: 100%;
+  }
+  .reportCycle,
+  .reportDecision {
+    padding: 14px;
+  }
+  .reportPicker,
+  .reviewButtons,
+  .reportCycle button,
+  .reviewButtons button {
+    width: 100%;
+  }
+  .reportActions button {
+    width: 100%;
+    justify-content: center;
+  }
+}

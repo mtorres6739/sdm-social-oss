@@ -1,0 +1,110 @@
+.brandProfile .brandSave {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 14px;
+  padding: 18px 0;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.brandProfile .panels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 20px 0;
+}
+.brandProfile .panel {
+  gap: 15px;
+}
+.brandProfile .panel p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.brandProfile label small,
+.brandProfile .brandSave small,
+.topicMix small {
+  display: block;
+  color: var(--gray);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 450;
+}
+.brandProfile label small.overLimit {
+  color: #a33c20;
+  font-weight: 600;
+}
+.brandProfile textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+.brandProfile label,
+.brandProfile textarea,
+.brandProfile input {
+  min-width: 0;
+  max-width: 100%;
+}
+.brandProfile input:read-only,
+.brandProfile textarea:read-only {
+  background: var(--soft);
+}
+.topicMix {
+  border-block: 1px solid var(--line);
+  font-size: 13px;
+}
+.topicMix summary {
+  padding: 14px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.topicMix summary::marker {
+  color: var(--accent);
+}
+.topicMix small {
+  margin: 0 0 8px;
+}
+.topicMix div {
+  display: grid;
+  grid-template-columns: 52px minmax(115px, 1fr) minmax(0, 1.6fr);
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.topicMix time {
+  font-variant-numeric: tabular-nums;
+}
+.topicMix span,
+.topicMix time {
+  color: var(--gray);
+}
+.topicMix strong,
+.planItem strong,
+.planItem small {
+  overflow-wrap: anywhere;
+}
+.planItem .between strong {
+  min-width: 0;
+}
+@media (max-width: 1000px) {
+  .brandProfile .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brandProfile .brandSave {
+    padding: 12px 0;
+  }
+  .brandProfile .btn {
+    min-height: 44px;
+  }
+  .brandProfile .brandSave h2 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 480px) {
+  .topicMix div {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+  .topicMix strong {
+    grid-column: 2;
+  }
+  .brandProfile .panel {
+    padding: 16px;
+  }
+}

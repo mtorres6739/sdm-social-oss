@@ -1,0 +1,924 @@
+.agencyContext {
+  margin: 0 8px 9px;
+  text-transform: uppercase;
+  color: #6a6f7b;
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  font-weight: 650;
+}
+@media (min-width: 901px) {
+  .collapsed .agencyContext {
+    display: none;
+  }
+}
+.agencyNav {
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+aside:has(.agencyNav) > .client {
+  flex: none;
+}
+aside:has(.agencyNav) > nav:not(.agencyNav) {
+  margin-top: 14px;
+}
+@media (max-height: 700px) {
+  aside:has(.agencyNav) {
+    overflow-y: auto;
+  }
+  aside:has(.agencyNav) > .statusBox {
+    display: none;
+  }
+}
+.agencyDash {
+  --ink: #22232a;
+  --muted: #606470;
+  --blue: #3979e7;
+  max-width: 1500px;
+  margin: auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  padding: 14px 0 35px;
+}
+.agencyDash h2,
+.dashEmpty h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 660;
+  letter-spacing: -0.036em;
+  line-height: 1.3;
+}
+.agencyDash p,
+.dashEmpty p {
+  font-size: 12.5px;
+  margin: 5px 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.agencyDash :is(button, select):focus-visible,
+.dashQueue:focus-visible {
+  outline: 2px solid #e5532d;
+  outline-offset: 2px;
+}
+.dashControls,
+.dashFresh,
+.dashMetric > span,
+.dashPeriod,
+.dashSplit,
+.dashQueueHead,
+.dashShortcuts,
+.dashScope,
+.dashVolume,
+.dashVolume > span {
+  display: flex;
+  align-items: center;
+}
+.dashControls,
+.dashScope {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dailyJump {
+  margin-right: auto;
+  min-height: 34px;
+  font-size: 12.5px;
+  gap: 4px;
+  color: #b13916;
+  font-weight: 600;
+}
+.dailyJump:hover {
+  text-decoration: underline;
+}
+.dashFresh {
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.dashFresh button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #4b4f59;
+  border: 1px solid var(--line);
+}
+.dashFresh button:hover,
+.dashRow:hover,
+.dashMetric:hover,
+.dashLegend button:hover,
+.dashMore:hover {
+  background: #f9f9fa;
+}
+.dashPeriod {
+  background: #f3f3f6;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 2px;
+}
+.dashPeriod button {
+  height: 30px;
+  min-width: 77px;
+  color: #636572;
+  font-size: 12px;
+  border-radius: 7px;
+  font-weight: 570;
+}
+.dashPeriod button[aria-pressed="true"] {
+  background: white;
+  color: var(--ink);
+  box-shadow:
+    0 1px 3px #1c20351a,
+    0 0 0 1px #1c203507;
+}
+.dashStats,
+.dashPanel {
+  border: 1px solid #e2e4ea;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 2px 4px #20213604;
+}
+.dashStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 13px 0 16px;
+  overflow: hidden;
+}
+.dashMetric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-content: start;
+  gap: 5px;
+  text-align: left;
+  padding: 16px 21px;
+  position: relative;
+}
+.dashMetric + .dashMetric:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  inset-block: 20px;
+  width: 1px;
+  background: var(--line);
+}
+.dashMetric[aria-pressed="true"] {
+  background: #fafaff;
+  box-shadow: inset 0 -3px var(--blue);
+}
+.dashMetric > span {
+  width: 100%;
+  font-size: 13.5px;
+  color: #444650;
+  gap: 8px;
+  font-weight: 560;
+}
+.dashMetric svg:last-child {
+  margin-left: auto;
+  color: #969ba9;
+}
+.dashMetric:hover svg:last-child {
+  color: var(--ink);
+}
+.dm-all svg:first-child {
+  color: #6366ae;
+}
+.dm-scheduled svg:first-child {
+  color: var(--blue);
+}
+.dm-review svg:first-child {
+  color: #b67414;
+}
+.dm-issues svg:first-child {
+  color: #dc543b;
+}
+.commandCenter .dashMetric > strong > span {
+  font-size: 12px;
+  margin-left: 6px;
+  letter-spacing: normal;
+  font-weight: 500;
+  color: var(--muted);
+}
+.commandCenter .healthReview {
+  margin-bottom: 16px;
+  padding-block: 13px;
+}
+.commandCenter .dashFresh b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.commandActivity {
+  margin-top: 26px;
+  scroll-margin: 18px;
+}
+.commandActivity .healthLine button {
+  font-size: 13px;
+}
+.dm-priority svg:first-child {
+  color: #c64123;
+}
+.dm-risks svg:first-child {
+  color: #a16110;
+}
+.dm-approvals svg:first-child {
+  color: #245eae;
+}
+.dm-matches svg:first-child {
+  color: #7553a4;
+}
+.dashMetric > strong {
+  font-weight: 650;
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+}
+.dashMetric small {
+  display: block;
+  line-height: 1.35;
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--muted);
+}
+.dashCharts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(370px, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.dashCharts .dashPanel {
+  padding: 18px 22px;
+  min-width: 0;
+}
+.dashTimeline {
+  container-type: inline-size;
+}
+.dashTimeline .dashScroll {
+  container-type: inline-size;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  padding-bottom: 6px;
+}
+@container (min-width:320px) and (max-width:335px) {
+  .dashTimeline .dashScroll {
+    margin-inline: -8px;
+    width: calc(100% + 16px);
+  }
+}
+.dashChart {
+  position: relative;
+  margin: 37px 0 22px;
+  min-width: calc(var(--days) * var(--slot));
+  height: 116px;
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  background: repeating-linear-gradient(
+    to top,
+    #ebedf2 0px,
+    #ebedf2 1px,
+    transparent 1px,
+    transparent 25%
+  );
+}
+.dashChart button {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: end;
+  color: var(--muted);
+  font-size: 11px;
+  min-width: 0;
+}
+.dashBar {
+  width: 60%;
+  max-width: 43px;
+  position: relative;
+  background: #699af0;
+  border-radius: 5px 5px 0 0;
+  min-height: 2px;
+}
+.dashBar strong {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+  font-size: 11.5px;
+  color: #424755;
+  font-weight: 600;
+}
+.dashChart button:first-child .dashBar {
+  background: #346ee1;
+}
+.dashTick {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 490;
+}
+.dashChart button:first-child .dashTick {
+  left: 0;
+  transform: none;
+  color: #245bb6;
+  font-weight: 660;
+}
+.dashChart button:is(:hover, [aria-pressed="true"]) .dashBar {
+  background: var(--accent);
+}
+.dashChart button:is(:hover, [aria-pressed="true"]) .dashTick {
+  color: #c9401b;
+}
+.dashChart button:last-child .dashTick {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+@container (max-width: 599px) {
+  .dashChart[data-days="14"] button:nth-child(even) .dashTick {
+    display: none;
+  }
+}
+@container (max-width: 302px) {
+  .dashChart[data-days="7"] button:nth-child(even) .dashTick {
+    display: none;
+  }
+}
+.dashChart[data-days="30"] button:not(:nth-child(3n + 1)) .dashTick {
+  display: none;
+}
+.dashChart button:focus-visible {
+  outline-offset: -2px;
+}
+.dashSplit {
+  gap: clamp(14px, 1.85vw, 33px);
+  margin-top: 21px;
+  justify-content: center;
+}
+.dashRing {
+  flex: none;
+  width: clamp(116px, 10vw, 148px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.dashRing > div {
+  width: 79%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dashRing strong {
+  font-weight: 650;
+  font-size: 28px;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.dashLegend {
+  display: grid;
+  flex: 1;
+}
+.dashLegend button {
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 470;
+  height: 36px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.dashLegend i {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 3px;
+}
+.dashLegend strong {
+  margin-left: auto;
+  font-weight: 630;
+}
+.dashLegend svg {
+  color: #999eaa;
+}
+.dashLegend button[aria-pressed="true"] {
+  color: #ba361b;
+}
+.dashQueue {
+  scroll-margin: 20px;
+  padding: 0;
+  outline: none;
+}
+.dashQueueHead,
+.dashShortcuts,
+.dashScope {
+  padding: 0 21px;
+}
+.dashQueueHead {
+  padding-top: 17px;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.dailyTitle {
+  margin-right: auto;
+}
+.dashQueueHead .dailyTitle p {
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+.dashQueueHead h2 {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dashQueueHead .search,
+.dashQueueHead select {
+  height: 36px;
+  background: white;
+  border: 1px solid #e0e1e6;
+  border-radius: 8px;
+  color: #454953;
+  font-size: 12.5px;
+}
+.dashQueueHead .search {
+  width: 188px;
+  flex: none;
+  padding: 0 10px;
+}
+.dashQueueHead .search:focus-within {
+  outline: 2px solid var(--accent);
+}
+.dashQueueHead input {
+  height: 100%;
+  background: transparent;
+  font-size: inherit;
+  min-width: 0;
+}
+.dashQueueHead select {
+  width: auto;
+  padding: 0 10px;
+}
+.dashShortcuts {
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  padding-top: 11px;
+  padding-bottom: 12px;
+}
+.dashShortcuts button {
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: #555967;
+  gap: 6px;
+}
+.dashShortcuts button span {
+  font-weight: 620;
+}
+.dashShortcuts button:hover {
+  background: var(--soft);
+}
+.dashShortcuts button[aria-pressed="true"] {
+  background: var(--peach);
+  color: #bf3d19;
+}
+.dashScope {
+  padding-bottom: 13px;
+  font-size: 13px;
+}
+.dashColumns,
+.dashRow {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.9fr)
+    minmax(140px, 0.65fr);
+  align-items: center;
+  gap: 15px;
+  padding: 0 21px;
+  border-top: 1px solid var(--line);
+}
+.dashColumns {
+  background: #f9fafb;
+  color: #676a77;
+  font-size: 12px;
+  min-height: 36px;
+  font-weight: 550;
+}
+.dashColumns span:last-child {
+  text-align: right;
+}
+.dashRow {
+  min-height: 60px;
+  font-size: 13px;
+  padding-block: 10px;
+}
+.dashRow:last-child,
+.dashMore {
+  border-radius: 0 0 15px 15px;
+}
+.dashName {
+  justify-content: start;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+  gap: 11px;
+  min-width: 0;
+}
+.dashName span:last-child,
+.dashReason {
+  overflow-wrap: anywhere;
+}
+.dashName:hover span:last-child {
+  text-decoration: underline;
+}
+.dashName .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 11.5px;
+}
+.dashRow:nth-child(4n + 1) .avatar {
+  background: #e4efff;
+  color: #2a5aa4;
+}
+.dashRow:nth-child(4n + 2) .avatar {
+  background: #def5ec;
+  color: #19745a;
+}
+.dashRow:nth-child(4n + 3) .avatar {
+  background: #ffecd9;
+  color: #a34218;
+}
+.dashReason span {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #eef3ff;
+  color: #2c59a5;
+  line-height: 1.4;
+  font-size: 12px;
+  font-weight: 550;
+}
+:is(.dr-issues, .dr-connections) span {
+  background: #ffedeb;
+  color: #b6382a;
+}
+:is(.dr-check, .dr-overdue, .dr-ending, .dr-revisions) span {
+  background: #fff3df;
+  color: #8b570b;
+}
+:is(.dr-empty, .dr-drafts) span {
+  background: #f0f1f5;
+  color: #555968;
+}
+.dr-continuing span {
+  background: #e6f7f1;
+  color: #19765c;
+}
+.dashVolume {
+  font-size: 12.5px;
+  color: #535867;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dashVolume > span {
+  gap: 4px;
+}
+.dashAction {
+  justify-self: end;
+  font-size: 12.5px;
+  min-height: 35px;
+  gap: 7px;
+  font-weight: 570;
+  text-align: right;
+}
+.dashAction:hover,
+.dashMore {
+  color: #c9401b;
+}
+.dailyToggle {
+  color: #485973;
+  font-size: 12px;
+  padding: 4px 2px;
+  min-height: 30px;
+  gap: 2px;
+  font-weight: 600;
+}
+.dailyToggle:hover,
+.dailyToggle[aria-expanded="true"] {
+  color: #b13916;
+}
+.dailyToggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.dashReason {
+  display: flex;
+  align-items: center;
+  gap: 3px 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.dr-matches span {
+  background: #f1ebfb;
+  color: #664497;
+}
+.dailyMore {
+  grid-column: 1/-1;
+  min-width: 0;
+  background: #f8f9fb;
+  border-radius: 10px;
+  padding: 3px 12px;
+  margin: 0 0 4px 43px;
+}
+.dailyTask,
+.dailyReturn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #505669;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dailyTask + .dailyTask {
+  border-top: 1px solid var(--line);
+}
+.dailyTask .dashAction {
+  flex: none;
+}
+.dailyReturn {
+  justify-content: flex-start;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 8px clamp(16px, 2.45vw, 48px);
+}
+.dailyReturn button {
+  min-height: 32px;
+  flex: none;
+  font-size: 13px;
+}
+.dailyReturn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dashAction svg {
+  color: var(--accent);
+}
+.dashMore {
+  width: 100%;
+  height: 46px;
+  border-top: 1px solid var(--line);
+}
+.dashEmpty {
+  text-align: center;
+  padding: 42px 16px;
+}
+.dashEmpty p {
+  margin: 6px auto 14px;
+}
+@media (max-width: 1150px) {
+  .dashCharts {
+    grid-template-columns: minmax(0, 1.3fr) minmax(336px, 1fr);
+  }
+  .dashCharts .dashPanel,
+  .dashMetric {
+    padding: 16px;
+  }
+  .dashSplit {
+    gap: 12px;
+  }
+  .dashLegend button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .dashRing {
+    width: 104px;
+  }
+  .dashMetric > span {
+    font-size: 12.5px;
+  }
+  .dashMetric svg:last-child {
+    display: none;
+  }
+  .dashShortcuts {
+    gap: 5px;
+  }
+  .dashShortcuts button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .dashColumns,
+  .dashRow {
+    gap: 9px;
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 980px) and (min-width: 901px), (max-width: 740px) {
+  .dashCharts {
+    grid-template-columns: 1fr;
+  }
+  .dashSplit {
+    max-width: 425px;
+  }
+  .dashMetric {
+    padding: 14px;
+  }
+  .dashColumns,
+  .dashRow {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(130px, 0.65fr);
+  }
+  .dashVolume,
+  .dashColumns span:nth-child(3) {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .agencyDash {
+    padding: 10px 2px 25px;
+  }
+  .dailyJump {
+    margin: 0;
+    min-height: 40px;
+  }
+  .dashFresh {
+    flex: 1;
+    min-width: 146px;
+  }
+  .dashFresh button {
+    flex: none;
+  }
+  .dashControls {
+    gap: 6px;
+  }
+  .dashPeriod {
+    width: 100%;
+  }
+  .dashPeriod button {
+    flex: 1;
+    height: 38px;
+  }
+  .dashFresh button {
+    height: 38px;
+    width: 38px;
+  }
+  .dashStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 12px 0;
+  }
+  .dashMetric:nth-child(odd):before {
+    display: none;
+  }
+  .dashMetric:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .dashMetric > strong {
+    font-size: 27px;
+  }
+  .dashCharts {
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .dashMetric > span {
+    gap: 5px;
+  }
+  .dashMetric small {
+    font-size: 11.5px;
+  }
+  .dashChart {
+    height: 98px;
+  }
+  .dashQueueHead,
+  .dashShortcuts,
+  .dashScope {
+    padding-inline: 14px;
+  }
+  .dashLegend button {
+    min-height: 41px;
+  }
+  .dashQueueHead .search,
+  .dashQueueHead select {
+    height: 42px;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    font-size: 13px;
+  }
+  .dailyTitle,
+  .dashQueueHead h2 {
+    width: 100%;
+  }
+  .dashQueueHead input {
+    font-size: 16px;
+  }
+  .dashShortcuts button {
+    padding: 7px;
+    min-height: 38px;
+  }
+}
+@media (max-width: 740px) {
+  .commandCenter .healthEntry {
+    order: 0;
+    width: auto;
+  }
+  .commandCenter .dailyJump {
+    margin-left: auto;
+  }
+  .commandCenter .dashFresh {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  .commandCenter .healthReview {
+    padding: 13px;
+    gap: 10px;
+  }
+  .commandCenter .healthReview h2 {
+    font-size: 14px;
+  }
+  .commandCenter .dashMetric {
+    padding: 12px;
+  }
+  .commandCenter .dashMetric svg {
+    display: none;
+  }
+  .commandCenter .dashShortcuts {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    gap: 3px;
+  }
+  .commandCenter .dashShortcuts button {
+    flex: none;
+  }
+  .commandCenter .dashShortcuts button {
+    padding: 4px 7px;
+    min-height: 34px;
+  }
+}
+@media (max-width: 560px) {
+  .dashColumns {
+    display: none;
+  }
+  .dashRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    padding: 12px;
+  }
+  .dashName {
+    grid-column: 1/-1;
+    min-height: 37px;
+  }
+  .dailyMore {
+    margin: 4px 0;
+    padding: 4px 8px;
+  }
+  .dailyTask {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .dailyTask .dashAction {
+    max-width: 49%;
+  }
+  .dailyToggle {
+    min-height: 36px;
+  }
+  .dashAction {
+    min-height: 42px;
+  }
+  .dashReason {
+    padding-left: 42px;
+  }
+}
+@media (max-width: 380px) {
+  .dashMetric {
+    padding: 12px 9px;
+  }
+  .dashMetric svg:first-child,
+  .dashLegend svg {
+    display: none;
+  }
+  .dashCharts .dashPanel {
+    padding: 14px 11px;
+  }
+  .dashRing {
+    width: 89px;
+  }
+  .dashRing strong {
+    font-size: 23px;
+  }
+  .dashReason {
+    padding: 0;
+  }
+  .dashQueueHead .search,
+  .dashQueueHead select {
+    flex-basis: 100%;
+  }
+  .dashLegend button {
+    font-size: 11.5px;
+  }
+}

@@ -1,0 +1,118 @@
+.timingCenter [data-spotlight="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 7px;
+}
+.exCenter {
+  gap: 12px;
+}
+.exToday,
+.exCounts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.exToday,
+.exImpact {
+  padding: 14px 16px;
+  background: #f6f7fa;
+  border-radius: 10px;
+}
+.exToday strong,
+.exImpact strong {
+  font-weight: 650;
+  font-size: 14px;
+}
+.exImpact h3 {
+  margin: 5px 0;
+}
+.exCounts span {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #535967;
+}
+.exCounts b {
+  color: #22232a;
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.exCounts {
+  gap: 18px;
+}
+.exDay .exCounts b {
+  font-size: 15px;
+}
+.exDay > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.exCenter .exProof {
+  padding: 14px 16px;
+  max-height: 38dvh;
+}
+.exProof .acCopy {
+  margin: 12px 0;
+  line-height: 1.55;
+  font-size: 15px;
+  color: #22232a;
+}
+.exImpact .acIssue {
+  margin-top: 5px;
+}
+.exCenter .exList {
+  max-height: 41dvh;
+}
+.exCenter .exList .text {
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .exToday,
+  .exDay {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+  }
+  .exToday {
+    padding: 11px 12px;
+  }
+  .exCounts,
+  .exDay .exCounts {
+    width: 100%;
+    gap: 4px;
+  }
+  .exCounts span {
+    font-size: 11px;
+  }
+  .exCenter .prepSearch {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .exCenter .prepSearch .search {
+    width: auto;
+    flex: 1;
+  }
+  .exCenter .prepIntro {
+    align-items: flex-start;
+  }
+  .exCenter .exList {
+    min-height: 160px;
+  }
+  .exDay .text {
+    align-self: flex-start;
+  }
+}
+@media (max-width: 360px) {
+  .exCounts span {
+    font-size: 10px;
+  }
+  .exCounts {
+    gap: 2px;
+  }
+}

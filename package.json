@@ -1,0 +1,56 @@
+{
+  "name": "sdm-social",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plan, review and schedule social posts for many clients from one place.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.24"
+  },
+  "main": "server.js",
+  "keywords": [
+    "social-media",
+    "scheduling",
+    "content-calendar",
+    "agency",
+    "approvals",
+    "self-hosted"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node watch-tests.mjs",
+    "predev": "node ensure-deps.mjs",
+    "dev": "node server.js",
+    "prepreview": "node ensure-deps.mjs",
+    "preview": "node server.js --preview",
+    "prestart": "node ensure-deps.mjs",
+    "start": "NODE_ENV=production node server.js",
+    "build": "vite build client --outDir ../dist --emptyOutDir",
+    "build:practice": "vite build client --outDir ../dist --emptyOutDir && node portable-build.mjs",
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
+    "check:public": "node scripts/check-public.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "lucide-react": "^1.96.0",
+    "luxon": "^3.7.2",
+    "mp4box": "2.6.0",
+    "multer": "^2.5.0",
+    "oauth4webapi": "^3.8.9",
+    "papaparse": "^5.7.2",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "sharp": "^0.35.6",
+    "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

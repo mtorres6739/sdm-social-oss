@@ -1,0 +1,125 @@
+.editionEditor,
+.edFields,
+.edProof,
+.edGuide,
+.edPicker {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.editionEditor > p,
+.edProof p {
+  margin: 0;
+  line-height: 1.45;
+}
+.edProof p {
+  margin-block: 6px;
+}
+.editionEditor .studioBack {
+  justify-self: start;
+}
+.editionEditor .feedTabs {
+  margin: 0;
+}
+.edFields label {
+  min-width: 0;
+}
+.edFields input,
+.edFields textarea {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.edGuide {
+  padding: 12px 14px;
+  background: var(--peach);
+  border-radius: 10px;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.edGuide .edTags {
+  color: var(--ink);
+  font-weight: 550;
+}
+.edAdd,
+.edFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.edAdd strong {
+  font-size: 13px;
+  margin-right: 4px;
+}
+.edAdd .btn,
+.edPicker .btn {
+  font-size: 13px;
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+}
+.edPicker .gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-height: 235px;
+  overflow: auto;
+}
+.edMedia .stackItem img,
+.edMedia .stackItem video {
+  max-height: 170px;
+  object-fit: contain;
+  width: 100%;
+}
+.edFields .picture:empty {
+  display: none;
+}
+.edFoot {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  justify-content: space-between;
+}
+.edFoot small {
+  flex: 1 1 200px;
+}
+.editionEditor .edProof {
+  align-content: start;
+}
+.editionEditor .feedFiles video,
+.editionEditor .feedFiles img {
+  max-height: 360px;
+  object-fit: contain;
+}
+.editionEditor .choice {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: 36px;
+  max-width: 100%;
+}
+.editionEditor .feedTabs .choice {
+  flex-wrap: wrap;
+}
+.editionEditor .feedTabs .meterOver {
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .editionEditor .splitPreview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .edFoot .primary {
+    width: 100%;
+  }
+  .edGuide {
+    padding: 10px;
+  }
+  .edAdd .btn {
+    padding: 6px 9px;
+  }
+  .edFields .stackButtons {
+    flex-wrap: wrap;
+  }
+}

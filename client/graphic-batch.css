@@ -1,0 +1,280 @@
+.gb,
+.gbPick,
+.gbFields,
+.gbDrafts label > span,
+.gbSummary > span {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.gb p,
+.gb small,
+.gbPick small,
+.gbCaption {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #595e69;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.gb strong,
+.gbPick strong {
+  overflow-wrap: anywhere;
+}
+.gbLine,
+.gbFoot,
+.gbSummary,
+.gbDone,
+.gbDrafts label,
+.gbChoices button > span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.gbLine > :first-child,
+.gbFoot > :first-child {
+  margin-right: auto;
+}
+.gb .gbLine strong,
+.gbPlan label,
+.gbFields label {
+  font-size: 13px;
+}
+.gbPlan,
+.gbGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.gbPlan {
+  padding: 14px;
+  background: #f6f6f8;
+  border-radius: 11px;
+}
+.gbPlan label,
+.gbFields label,
+.gbPlan input,
+.gbPlan select,
+.gbFields input,
+.gbFields select,
+.gbFields textarea {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  font-size: 13px;
+}
+.gbPlan label,
+.gbFields label {
+  display: grid;
+  gap: 6px;
+}
+.gbFields {
+  padding: 0;
+  border: none;
+  margin: 8px 0 0;
+}
+.gbFields textarea {
+  resize: vertical;
+}
+.gbDrafts {
+  max-height: 43vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.gbDrafts label,
+.gbSummary {
+  padding: 11px 14px;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  cursor: pointer;
+}
+.gbSummary {
+  cursor: default;
+}
+.gbDrafts > * + * {
+  border-top: 1px solid var(--line);
+}
+.gbDrafts label:has(input:checked) {
+  background: #fff5f0;
+}
+.gbDrafts label:hover {
+  background: #f8f8fa;
+}
+.gbDrafts input {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.gbDrafts label > span,
+.gbSummary > span {
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 490;
+  overflow-wrap: anywhere;
+}
+.gbSummary img {
+  height: 60px;
+  width: 60px;
+  border-radius: 5px;
+  object-fit: contain;
+  background: #f5f5f6;
+}
+.gbDrafts label > span > span,
+.gbCaption {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gbCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 6px;
+  padding: 12px;
+  align-self: start;
+}
+.gbCard small {
+  font-size: 12px;
+}
+.gbCard .icon {
+  width: 28px;
+  height: 28px;
+}
+.gbCard .text,
+.gbLine .text {
+  font-size: 13px;
+}
+.gbFoot {
+  position: sticky;
+  bottom: -24px;
+  border-top: 1px solid var(--line);
+  background: white;
+  padding: 14px 0 24px;
+  z-index: 2;
+  margin-bottom: -24px;
+}
+.gb .gbDone {
+  color: #166550;
+  font-weight: 600;
+  gap: 3px;
+}
+.gbProof {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 142px;
+  padding: 10px;
+  background: #f1f1f4;
+  border-radius: 8px;
+  min-width: 0;
+}
+.gbProof canvas {
+  width: auto;
+  height: auto;
+  max-height: 255px;
+  max-width: 100%;
+  box-shadow: 0 2px 7px #1112;
+}
+.gbProof > span {
+  position: absolute;
+  inset: auto 16px;
+  color: #923917;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.gbCompare.btn {
+  font-size: 13px;
+  min-height: 34px;
+}
+.gbChoices {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+.gbChoices button {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  justify-content: space-between;
+}
+.gbChoices button:hover,
+.gbChoices button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #fff5f0;
+}
+.gbChoices .gbProof {
+  flex: 1;
+}
+.gbChoices .gbProof canvas {
+  max-height: 360px;
+}
+.gbChoices button > span:last-child {
+  justify-content: center;
+  margin: 5px 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.gbChoices button:disabled {
+  opacity: 1;
+  color: #666;
+}
+@media (max-width: 370px) {
+  .toolbar .actions .csOpen svg {
+    display: none;
+  }
+  .toolbar .actions:has(.csOpen) {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+@media (max-width: 640px) {
+  .gbGrid,
+  .gbPlan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gbChoices {
+    flex-direction: column;
+  }
+  .gbChoices .gbProof canvas {
+    max-height: 230px;
+  }
+  .gbFoot {
+    bottom: -16px;
+    margin-bottom: -16px;
+    padding-bottom: 16px;
+  }
+  .gbFoot .btn {
+    flex: auto;
+  }
+  .gbPlan input,
+  .gbPlan select,
+  .gbFields textarea,
+  .gbFields input,
+  .gbFields select {
+    font-size: 16px;
+  }
+  .gbDrafts label {
+    padding: 10px;
+  }
+  .moveBar .csBtns {
+    flex: 1 1 100%;
+  }
+  .moveBar .csBtns .btn {
+    flex: auto;
+  }
+}

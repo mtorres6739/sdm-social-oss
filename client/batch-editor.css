@@ -1,0 +1,125 @@
+.copyHead {
+  display: grid;
+  gap: 3px;
+}
+.prepBody .copyHead h3 {
+  margin: 0;
+}
+.prepBody .copyHead p {
+  font-size: 12px;
+}
+.copyGuide {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.copyGuide summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #39404b;
+}
+.copyGuide dl {
+  max-height: 145px;
+  overflow: auto;
+  margin: 10px 0;
+}
+.copyGuide dl div {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 8px;
+  margin: 5px 0;
+  white-space: pre-wrap;
+  font-size: 12.5px;
+}
+.copyGuide dt {
+  font-weight: 600;
+}
+.copyGuide dd {
+  margin: 0;
+}
+.copyStatus {
+  font-weight: 620;
+  font-size: 12px;
+  color: #434957;
+}
+.prepBody .copyList {
+  max-height: min(46dvh, 490px);
+}
+.copyList .copyMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.copyList .copyMeta label:not(.search) {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 640;
+  color: #3e4352;
+  line-height: 1.5;
+}
+.copyList .copyMeta .text {
+  font-size: 12px;
+  color: #ac3718;
+  flex: none;
+}
+.prepBody .copyList textarea {
+  display: block;
+  margin: 6px 0;
+  min-height: 78px;
+  max-height: 42dvh;
+  resize: vertical;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1px solid #dcdee4;
+  border-radius: 9px;
+}
+.copyList textarea[aria-invalid="true"] {
+  background: #fff9f7;
+  border-color: #be3f24;
+}
+.prepBody textarea:focus-visible,
+.copyGuide summary:focus-visible {
+  outline: 2px solid #c84a24;
+  outline-offset: 1px;
+}
+.prepBody .copyFeedback small {
+  font-size: 11.5px;
+  color: #5d6372;
+  font-weight: 480;
+}
+.prepBody .copyFeedback p {
+  margin: 7px 0 0;
+  font-size: 12.5px;
+}
+.prepBody .copyFeedback .copyBlock {
+  color: #ac3219;
+  font-weight: 620;
+}
+.prepBody .copyFeedback .copyHint {
+  color: #885111;
+}
+.prepBody .prepNotes p {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: inherit;
+}
+@media (max-width: 650px) {
+  .prepBody .copyList {
+    max-height: clamp(182px, 95dvh - 500px, 43dvh);
+  }
+  .prepBody .copyList textarea {
+    font-size: 16px;
+    min-height: 112px;
+  }
+  .copyGuide dl div {
+    display: block;
+  }
+  .copyList .copyMeta .text {
+    min-height: 25px;
+  }
+}

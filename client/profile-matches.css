@@ -1,0 +1,156 @@
+.matchPanel {
+  font-size: 13px;
+  line-height: 1.5;
+  display: grid;
+  gap: 15px;
+  color: #30323b;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.matchPanel h3,
+.matchPanel h4,
+.matchPanel p {
+  margin: 0;
+}
+.matchPanel h3 {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  outline: none;
+}
+.matchPanel h4 {
+  color: #262931;
+  text-transform: none;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.matchPanel p,
+.matchPanel small {
+  color: #606470;
+}
+.matchPanel code {
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+  color: #474d5e;
+  display: block;
+  margin: 3px 0 5px;
+  user-select: all;
+}
+.matchSpaces {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr));
+}
+.matchSpaces section {
+  background: #f6f7f9;
+  padding: 14px 16px;
+  border-radius: 10px;
+  min-width: 0;
+}
+.matchSpaces strong {
+  display: block;
+  margin-top: 5px;
+}
+.matchSpaces small {
+  font-size: 12px;
+  display: block;
+  margin-top: 4px;
+}
+.matchProfile {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.matchProfile > * {
+  min-width: 0;
+}
+.matchProfile select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.matchDestination,
+.matchControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.matchDestination svg {
+  flex: none;
+  color: #737785;
+}
+.matchControls {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.matchControls button:first-child:not(:only-child) {
+  margin-right: auto;
+}
+.matchRecords {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.matchRecords summary {
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.matchRecords .matchProfile {
+  margin-top: 12px;
+}
+.verifyList {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 2px 16px;
+}
+.verifyList > div {
+  padding: 12px 0;
+}
+.verifyList > div + div {
+  border-top: 1px solid var(--line);
+}
+.verifyList small {
+  display: block;
+  font-size: 13px;
+}
+.verifyScope {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  display: grid;
+  gap: 4px;
+}
+.matchDetails {
+  justify-self: start;
+}
+.matchPanel .matchLost,
+.verifyScope .matchLost {
+  color: #a8361b;
+}
+.matchCaution {
+  padding: 12px 14px;
+  border-radius: 9px;
+  color: #76411a;
+  background: #fff4e9;
+}
+@media (max-width: 630px) {
+  .matchProfile {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .matchControls .btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .modal:has(.matchPanel) {
+    padding: 16px;
+  }
+  .matchPanel {
+    gap: 12px;
+  }
+}
