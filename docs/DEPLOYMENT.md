@@ -13,7 +13,7 @@ Choose one:
 1. **Import your copy of the repository** in Vercel. Keep the default settings; `vercel.json` handles the build and routing.
 2. **Set `AGENCY_PASSWORD`** for Production as a sensitive variable. Use a long, unique password. Set `AGENCY_NAME` too.
 3. **Attach a Postgres database** and set `DATABASE_URL` (or `POSTGRES_URL`) to its pooled connection. The app creates its own `sdm_social` schema, so the database user needs permission to do that. Use a separate database and password for preview deployments.
-4. **Redeploy, then sign in.** Without a database the app opens read-only.
+4. **Redeploy, then sign in.** Without a database, visitors only get the practice client and nobody can sign in.
 5. **Connect Zernio** in Settings by following the [Zernio setup guide](ZERNIO.md).
 
 Check that a private window can't read your data: `https://your-site/api/agency/clients` should be refused.
