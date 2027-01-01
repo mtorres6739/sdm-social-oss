@@ -17,6 +17,7 @@ Browser (client/)  ──►  server.js  ──►  providers.js  ──►  Zer
 | `agency-auth.js`                                                                         | Provider sign-in                                                                 |
 | `providers.js`                                                                           | Every call to Zernio and ZUOPS, and turning their records into clients and posts |
 | `client-setup.js`, `client/Onboarding.jsx`                                               | Adding a client, connecting accounts and the setup steps                         |
+| `delivery.js`                                                                            | Sending an approved post exactly once, and recovering from lost answers          |
 | `branding.js`                                                                            | Agency name and other display settings                                           |
 | `profile-matches.js`, `sync-impact.js`                                                   | Which business owns which profile, and what a sync will change                   |
 | `calendar-agent.js`, `account-health.js`, `reviewer.js`                                  | Limited views for held calendars, health checks and client reviewers             |
@@ -47,6 +48,7 @@ Each request resolves its scope in `server.js`. Links expire after 14 days. `for
 - **Changes are all or nothing.** Build the new version of a client in memory, check it, check access again, then save with `commitClient()`.
 - **Edits name the version they changed.** Requests carry the post's revision and provider version. If either is out of date, refuse the change.
 - **Editing approved content removes its approval.** Scheduling uses the exact approved version.
+- **A post reaches Zernio at most once.** `delivery.js` saves a claim before the first request, and every attempt carries the same reference. An unclear answer locks the post until Zernio is checked.
 - **A lost reply is not a failure.** Work queues save a receipt, so the app can look up what happened instead of sending again.
 - **Names are not proof.** `profile-matches.js` pauses a client until someone confirms ownership and a sync agrees.
 - **Times belong to the client.** Posts store local wall time in the client's zone. Reject missing and repeated times around clock changes.

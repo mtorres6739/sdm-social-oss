@@ -136,7 +136,12 @@ function removeLinks(c) {
 function detachLostAccounts(c) {
   const owned = new Set(c.accounts.map((a) => a.id));
   c.posts = c.posts.map((p) => {
-    if (p.remote || p.agencyOnly || !p.accounts?.some((id) => !owned.has(id)))
+    if (
+      p.remote ||
+      p.agencyOnly ||
+      p.dispatch ||
+      !p.accounts?.some((id) => !owned.has(id))
+    )
       return p;
     const draft = {
       ...p,

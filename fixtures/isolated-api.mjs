@@ -13,11 +13,13 @@ export async function testApi(
   cwd,
   {
     hosted = false,
+    mockStore = false,
     localPreview = false,
     password = "temporary-test",
     pauseFirstImage = false,
     matching = false,
     traceProviders = false,
+    delivery = false,
     pauseSync = false,
   } = {},
 ) {
@@ -32,23 +34,36 @@ export async function testApi(
   `,
       ]
     : [local, "--loopback", ...(localPreview ? ["--preview"] : [])];
-  const child = spawn(process.execPath, ["--import", mocks, ...entry], {
-    cwd,
-    env: {
-      PATH: process.env.PATH,
-      NODE_ENV: localPreview ? "development" : "production",
-      AGENCY_PASSWORD: localPreview ? "" : password,
-      PORT: "0",
-      ...(matching
-        ? { SDM_MATCHING_FIXTURE: "1", ZERNIO_API_KEY: "test-private-key" }
-        : {}),
-      ...(pauseSync ? { SDM_TEST_SYNC_GATE: "1" } : {}),
-      ...(traceProviders ? { SDM_TEST_TRACE: "1" } : {}),
-      ...(pauseFirstImage ? { SDM_TEST_IMAGE_GATE: "1" } : {}),
-      ...(hosted ? { VERCEL: "1" } : {}),
+  const store = mockStore
+    ? ["--import", new URL("./mock-store.mjs", import.meta.url).href]
+    : [];
+  const child = spawn(
+    process.execPath,
+    ["--import", mocks, ...store, ...entry],
+    {
+      cwd,
+      env: {
+        PATH: process.env.PATH,
+        NODE_ENV: localPreview ? "development" : "production",
+        AGENCY_PASSWORD: localPreview ? "" : password,
+        PORT: "0",
+        ...(matching
+          ? { SDM_MATCHING_FIXTURE: "1", ZERNIO_API_KEY: "test-private-key" }
+          : {}),
+        ...(pauseSync ? { SDM_TEST_SYNC_GATE: "1" } : {}),
+        ...(delivery
+          ? { SDM_DELIVERY: "1", ZERNIO_API_KEY: "test-private-key" }
+          : {}),
+        ...(traceProviders ? { SDM_TEST_TRACE: "1" } : {}),
+        ...(pauseFirstImage ? { SDM_TEST_IMAGE_GATE: "1" } : {}),
+        ...(hosted ? { VERCEL: "1" } : {}),
+        ...(mockStore
+          ? { DATABASE_URL: "postgres://fixture.invalid/sdm" }
+          : {}),
+      },
+      stdio: ["ignore", "pipe", "inherit", "ipc"],
     },
-    stdio: ["ignore", "pipe", "inherit", "ipc"],
-  });
+  );
   const exited = once(child, "exit");
   async function stop() {
     if (child.exitCode === null && child.signalCode === null) child.kill();

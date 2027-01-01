@@ -375,6 +375,8 @@ export function editionIssue(c, p) {
 // These need options this app doesn’t collect yet, such as a Pinterest board.
 export const planOnly = ["tiktok", "snapchat", "pinterest", "youtube"];
 export function publishIssue(c, p) {
+  if (p.dispatch || p.sending)
+    return "Waiting for Zernio to confirm the last attempt.";
   const networks = networkNames(c, p);
   if (networks.length > 1)
     return "Create distinct platform versions before scheduling.";

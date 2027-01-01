@@ -893,11 +893,20 @@ function App() {
       const v = await request("/api/change/" + c.id, {
         action,
         input: payload,
+      }).catch(async (error) => {
+        // The post may now be on hold. Show that before anything else is tried.
+        if (["schedule", "check-delivery"].includes(action) && !portable)
+          await request("/api/client/" + c.id).then(
+            (next) => C((now) => (now?.id === next.id ? next : now)),
+            () => {},
+          );
+        throw error;
       });
-      C(v);
-      after(v);
-      if (message) notify(message);
-      return v;
+      const { notice, ...next } = v;
+      C(next);
+      after(next);
+      if (notice || message) notify(notice || message);
+      return next;
     });
   }
   // Refresh policy and source data without replacing a working post or its revision.
@@ -1186,7 +1195,7 @@ function App() {
       return notify("Refresh the workspace before reopening this post.");
     setStartCreative(creative);
     P(
-      p || {
+      plainPost(p) || {
         caption: "",
         media: [],
         accounts: [],
@@ -3929,7 +3938,7 @@ function PostList({ list, c, edit, now, textOnly = false }) {
             )}
           </div>
           <Networks c={c} p={p} />
-          <Badge s={p.status} />
+          <Badge s={p.sending ? "Confirming" : p.status} />
           <ChevronRight />
         </button>
       ))}
@@ -4010,6 +4019,12 @@ function SavedDetailMedia({ src, alt, ...props }) {
     <SafeMedia src={src} alt={alt} {...props} />
   );
 }
+// Delivery state belongs to the saved record, never to the working copy.
+function plainPost(post) {
+  if (!post?.sending) return post;
+  const { sending, ...rest } = post;
+  return rest;
+}
 function Editor(props) {
   const { p, P, c, agency, meta, save, edit, close, O, notify, queue, go } =
     props;
@@ -4020,7 +4035,11 @@ function Editor(props) {
     [note, noteSet] = useState("");
   const update = (fields) =>
     P((prev) => (prev && prev.id === p.id ? { ...prev, ...fields } : prev));
+  const sending = c.posts.find((row) => row.id === p.id)?.sending;
+  const canDropCopy =
+    !!sending && (sending.found || Date.now() - sending.at > 864e5);
   const locked =
+    !!sending ||
     p.agencyOnly ||
     c.agencyOnly ||
     ["Published", "Publishing", "Partial", "Failed", "Cancelled"].includes(
@@ -4039,7 +4058,7 @@ function Editor(props) {
   const offline = p.remote && (!meta.connected.zernio || !agency);
   const readOnly = locked || scheduled || !!props.busy;
   const live = !c.demo;
-  const original = c.posts.find((old) => old.id === p.id);
+  const original = plainPost(c.posts.find((old) => old.id === p.id));
   const ready =
     p.status === "Approved" && JSON.stringify(p) === JSON.stringify(original);
   const groups = destinations(c, p);
@@ -4317,7 +4336,7 @@ function Editor(props) {
         ) : p.status === "Approved" && !ready ? (
           <strong>Unsaved · needs approval</strong>
         ) : (
-          <Badge s={p.status} />
+          <Badge s={sending ? "Confirming" : p.status} />
         )}
         <small>
           {p.remote ? "Zernio · " : ""}
@@ -4326,6 +4345,45 @@ function Editor(props) {
       </div>
       {mode !== "versions" && p.note && (
         <div className="notice">Requested changes · {p.note}</div>
+      )}
+      {sending && (
+        <div role="alert" className="notice">
+          <strong>Waiting for Zernio to confirm</strong>
+          <p>
+            {sending.found
+              ? "Zernio has this post, but its profile or account changed. Sync to see it, then delete this copy."
+              : "SDM sent this post and didn’t get a clear answer. It may already be scheduled, so it’s locked until you check."}
+            {canDropCopy &&
+              !sending.found &&
+              " After a day without an answer you can delete this copy. Look in Zernio first."}
+          </p>
+          {agency && !meta.preview && !meta.readOnly && !portable && (
+            <div className="end">
+              {canDropCopy && (
+                <button
+                  className="btn"
+                  disabled={!!props.busy}
+                  onClick={() =>
+                    window.confirm(
+                      "Delete this copy from SDM? Zernio is not changed.",
+                    ) &&
+                    save("delete", { ...p }, "Copy deleted. Zernio unchanged.")
+                  }
+                >
+                  Delete this copy
+                </button>
+              )}
+              <button
+                className="btn primary"
+                disabled={!!props.busy}
+                onClick={() => save("check-delivery", { id: p.id })}
+              >
+                <RefreshCw />
+                Check Zernio
+              </button>
+            </div>
+          )}
+        </div>
       )}
       {unresolved && mode !== "media" && (
         <div role="alert" className="notice">
@@ -4709,7 +4767,8 @@ function Editor(props) {
                 </button>
               </div>
             </>
-          ) : ["delete", "schedule", "unschedule"].includes(mode) ? (
+          ) : !sending &&
+            ["delete", "schedule", "unschedule"].includes(mode) ? (
             <>
               <div className="notice">
                 {mode === "delete"

@@ -114,6 +114,40 @@ export async function updateWorkspace(merge) {
   }
 }
 
+// Record the outcome of provider work that ran after its claim was committed.
+// It takes its turn behind other requests, restores the latest workspace and
+// commits whatever happened, without holding the lock during the provider call.
+export async function transact(app, work, patience = 45000) {
+  const end = Date.now() + patience;
+  for (;;) {
+    const task = tail.then(() => record(app, work));
+    tail = task.catch(() => {});
+    try {
+      return await task;
+    } catch (error) {
+      // Another server may hold the workspace for a while. The answer from
+      // the provider is known, so wait for a turn instead of dropping it.
+      if (error.code !== "55P03" || Date.now() > end) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+}
+async function record(app, work) {
+  const conn = await pool.connect();
+  try {
+    app.locals.restore(await openWorkspace(conn, true));
+    const result = work();
+    await writeWorkspace(conn, app.locals.snapshot());
+    await conn.query("COMMIT");
+    return result;
+  } catch (error) {
+    await conn.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    conn.release();
+  }
+}
+
 // The existing Express app owns a single mutable workspace. Serialize invocations
 // within one warm instance and lock writes across instances in PostgreSQL.
 let tail = Promise.resolve();

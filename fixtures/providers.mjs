@@ -1,4 +1,5 @@
 // The isolated server used by workflow.test.js must never call a real service.
+import * as delivery from "./delivery.mjs";
 import assert from "node:assert/strict";
 import { matchingRoster } from "./matching.mjs";
 import { createHash } from "node:crypto";
@@ -80,6 +81,24 @@ globalThis.fetch = async function (url, options = {}) {
       )
     )
       return json({ error: { message: "Access denied" } }, { status: 401 });
+    // SDM looks up its own reference before and after creating a post.
+    if (
+      req.method === "GET" &&
+      pathname === "/v2/posts" &&
+      new URL(req.url).searchParams.has("externalId")
+    ) {
+      process.send?.("mock-lookup");
+      if (process.env.SDM_DELIVERY !== "1") return json({ data: [] });
+      return delivery.lookup(new URL(req.url).searchParams.get("externalId"));
+    }
+    if (process.env.SDM_DELIVERY === "1") {
+      if (req.method === "GET" && pathname.startsWith("/v2/accounts/"))
+        return delivery.account(pathname.split("/").at(-1));
+      if (req.method === "POST" && pathname === "/v2/posts")
+        return delivery.create(await req.json(), req.headers);
+      if (req.method === "GET")
+        return json({ data: delivery.roster(pathname) });
+    }
     if (process.env.SDM_MATCHING_FIXTURE === "1" && req.method === "GET") {
       const rows = matchingRoster()[pathname.replace(/^\/v2\//, "")];
       if (Array.isArray(rows)) return json({ data: rows });
@@ -223,6 +242,7 @@ globalThis.fetch = async function (url, options = {}) {
       ]);
       assert.deepEqual(Object.keys(body).sort(), [
         "content",
+        "externalId",
         "isDraft",
         "mediaItems",
         "platforms",
