@@ -39,7 +39,7 @@ async function start() {
   if (resumePractice()) return app(true);
   if (!meta.login) {
     message.textContent = meta.hosted
-      ? "Set AGENCY_PASSWORD in Vercel for Production and redeploy. Add DATABASE_URL to save changes."
+      ? "Set AGENCY_PASSWORD and DATABASE_URL in Vercel for Production, then redeploy to sign in."
       : "Set AGENCY_PASSWORD in .env and restart the server.";
     find("a").hidden = !meta.hosted;
     retry.hidden = false;

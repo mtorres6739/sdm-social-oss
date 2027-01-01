@@ -386,32 +386,13 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: "3mb" }));
 const readOnly = hosted && !durable;
-function signature(value) {
-  return createHmac("sha256", password)
-    .update("SDM read only " + value)
-    .digest("hex");
-}
-function validSession(session) {
-  if (!readOnly) return sessions.get(session) > Date.now();
-  if (
-    !password ||
-    !session ||
-    session.length !== 140 ||
-    parseInt(session.slice(0, 12), 16) < Date.now()
-  )
-    return false;
-  return timingSafeEqual(
-    Buffer.from(session.slice(76)),
-    Buffer.from(signature(session.slice(0, 76))),
-  );
-}
+// Signing out must end a session everywhere. A hosted copy without a database
+// cannot remember that, so it offers the practice workspace only.
+const validSession = (session) =>
+  !readOnly && sessions.get(session) > Date.now();
 function signIn(req, res) {
-  const expires = Date.now() + 43200000;
-  let session = secret();
-  if (readOnly) {
-    session = expires.toString(16).padStart(12, "0") + session;
-    session += signature(session);
-  } else sessions.set(session, expires);
+  const session = secret();
+  sessions.set(session, Date.now() + 43200000);
   res
     .cookie("sdmsession", session, {
       sameSite: "lax",
@@ -422,6 +403,11 @@ function signIn(req, res) {
     .json({ ok: true });
 }
 app.post("/api/login", rateLimit({ windowMs: 60000, limit: 8 }), (req, res) => {
+  check(
+    !readOnly,
+    "Add DATABASE_URL in Vercel, then redeploy to sign in.",
+    503,
+  );
   check(unlock(req.body.password), "Check your agency password.", 401);
   signIn(req, res);
 });
@@ -632,7 +618,7 @@ app.get("/api/clients", (req, res) =>
           agency: !!req.agency,
           branding: brandingFor(req),
           preview,
-          login: !!(password || lock),
+          login: !readOnly && !!(password || lock),
           hosted,
           readOnly,
           connected: connected(),

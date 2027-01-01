@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import test from "node:test";
 import { strict as assert } from "node:assert";
 import { testApi } from "./fixtures/isolated-api.mjs";
@@ -129,8 +130,12 @@ test(
         accounts: [],
       }),
     );
-    async function start(password) {
-      const { port, stop } = await testApi(dir, { hosted: true, password });
+    async function start(password, mockStore = false) {
+      const { port, stop } = await testApi(dir, {
+        hosted: true,
+        password,
+        mockStore,
+      });
       t.after(stop);
       const origin = "http://127.0.0.1:" + port;
       return (path, body, cookie) =>
@@ -213,14 +218,40 @@ test(
       (await guest("/api/sdm?__sdm_path=media%2Fsecret.jpg")).status,
       404,
     );
-    const admin = await start("local-test-password");
-    const logged = await admin("/api/login", {
-      password: "local-test-password",
-    });
-    const cookie = logged.headers.get("set-cookie").split(";")[0];
-    const newInstance = await start("local-test-password");
+    // Without a database nothing can end a session, so nobody may start one.
+    const password = "local-test-password";
+    const newInstance = await start(password);
+    const closed = await newInstance("/api/login", { password });
+    assert.equal(closed.status, 503);
+    assert.equal(closed.headers.get("set-cookie"), null);
+    assert.match((await closed.json()).message, /DATABASE_URL/);
+    assert.equal(
+      (await (await newInstance("/api/clients")).json()).login,
+      false,
+    );
+    // A cookie in the signed format older versions issued is worthless now.
+    const unsigned =
+      (Date.now() + 43200000).toString(16).padStart(12, "0") + "a".repeat(64);
+    const cookie =
+      "sdmsession=" +
+      unsigned +
+      createHmac("sha256", password)
+        .update("SDM read only " + unsigned)
+        .digest("hex");
+    for (const path of [
+      "/api/agency/clients",
+      "/api/client/private",
+      briefPath,
+      actionPath,
+      "/api/agency/analytics/2026-11",
+    ])
+      assert.equal((await newInstance(path, null, cookie)).status, 403);
+    // With a database, signing out ends every copy of the session at once.
+    const admin = await start(password, true);
+    const logged = await admin("/api/login", { password });
+    const signed = logged.headers.get("set-cookie").split(";")[0];
     const directory = await (
-      await newInstance("/api/agency/clients", null, cookie)
+      await admin("/api/agency/clients", null, signed)
     ).json();
     assert.equal(directory.length, 1);
     assert.equal(directory[0].id, "private");
@@ -251,9 +282,9 @@ test(
         "/api/sdm?__sdm_path=api%2Fagency%2Fcontent-prep%2F" + endpoint;
       assert.equal((await newInstance(path, {}, cookie)).status, 503);
     }
-    const brief = await (await newInstance(briefPath, null, cookie)).json();
+    const brief = await (await admin(briefPath, null, signed)).json();
     assert.equal(brief.id, "private");
-    const action = await (await newInstance(actionPath, null, cookie)).json();
+    const action = await (await admin(actionPath, null, signed)).json();
     assert.deepEqual(action.brief, brief);
     assert.equal(action.client.id, "private");
     assert.equal((await newInstance(matches, null, cookie)).status, 403);
@@ -262,24 +293,30 @@ test(
       503,
     );
     const report = await (
-      await newInstance(
+      await admin(
         "/api/sdm?__sdm_path=api%2Fagency%2Fanalytics%2F2026-11&client=private",
         null,
-        cookie,
+        signed,
       )
     ).json();
     assert.equal(report.report.id, "private");
     assert.equal(report.rows, undefined);
     assert.match(report.preview, /Draft · Not approved/);
     const cycle = await (
-      await newInstance(
+      await admin(
         "/api/sdm?__sdm_path=api%2Fagency%2Fanalytics%2Flatest",
         null,
-        cookie,
+        signed,
       )
     ).json();
     assert.equal(cycle.rows[0].review.state, "blocked");
-    assert.equal(cycle.rows[0].review.check, undefined);
+    assert.match(cycle.rows[0].review.check, /^[a-f0-9]{64}$/);
+    assert.equal((await admin("/api/logout", {}, signed)).status, 200);
+    assert.equal(
+      (await admin("/api/agency/clients", null, signed)).status,
+      403,
+      "a cookie copied before signing out no longer works",
+    );
     assert.equal(
       (
         await newInstance(
