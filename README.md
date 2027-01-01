@@ -2,6 +2,8 @@
 
 **Plan, review and schedule social posts for many clients from one place.** SDM Social is a free, self-hosted app for agencies and freelancers, built to work with [Zernio](https://zernio.com), the service that connects to social networks and publishes. The idea: managing 100 clients should feel like managing one agency, not logging into 100 separate accounts.
 
+> **Beta.** Automated tests cover the Zernio connection with simulated replies, but this version hasn't been confirmed with a live account yet. Before you use it for clients, run the [short test](docs/ZERNIO.md#4-test-before-you-rely-on-it) with an account of your own, and [tell us](https://github.com/mtorres6739/sdm-social-oss/issues) what you find.
+
 ![The agency dashboard, showing what needs attention across all clients](docs/images/dashboard.png)
 
 ## What it does
