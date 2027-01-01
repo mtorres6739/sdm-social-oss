@@ -4,6 +4,7 @@ import {
   storeImage,
   readImage,
   updateWorkspace,
+  transact,
 } from "./hosted.js";
 import {
   startImport,
@@ -119,6 +120,9 @@ import {
   activeInvites,
   invitationOpen,
   zernio,
+  deliver,
+  prepareDelivery,
+  recheckDelivery,
   listAll,
   zuops,
   sendPost,
@@ -140,6 +144,14 @@ import {
   afterDeletion,
 } from "./client/network-additions.js";
 import { savedEditions, canEdit } from "./client/editions.js";
+import {
+  claim,
+  guardClaims,
+  guardTwins,
+  waitFor,
+  settle,
+  settleFromSync,
+} from "./delivery.js";
 import { agencyBranding } from "./branding.js";
 import { newClient, addClient, foundAccounts } from "./client-setup.js";
 import { scheduledImages } from "./client/image-actions.js";
@@ -341,6 +353,9 @@ const connected = () =>
     ]),
   );
 app.disable("x-powered-by");
+// Vercel sets the visitor's address itself. Without this, sign-in limits
+// count every visitor as one. A local server has no proxy to trust.
+if (hosted) app.set("trust proxy", 1);
 // Development without a password opens the agency workspace. Keep it on this
 // computer, and refuse other host names that resolve here (DNS rebinding),
 // unless the operator explicitly passes --lan.
@@ -950,8 +965,13 @@ function view(req, c) {
       ? { link, reviewerLink, connectLink, connectUrl, invites }
       : {}),
     ideas: ideas || [],
-    posts: c.posts.flatMap((p) => {
+    posts: c.posts.flatMap(({ dispatch, sends, ...p }) => {
       const agencyOnly = forAgencyOnly(c, p);
+      // Say that the post is being sent, never under which reference.
+      if (dispatch)
+        p.sending = { at: dispatch.at, found: dispatch.found === true };
+      // A malformed saved time must not break the calendar for everyone.
+      if (typeof p.when !== "string") p.when = "";
       return agencyOnly && !req.agency
         ? []
         : [{ ...p, agencyOnly, accounts: p.accounts || [] }];
@@ -1508,6 +1528,7 @@ function validatePost(c, input, old) {
   const { caption, media = [], when = "", accounts = [] } = input;
   check(typeof caption === "string" && caption.trim(), "Enter a caption.");
   check(caption.length <= captionMax, captionLengthIssue);
+  check(typeof when === "string", "Use a valid date and time.");
   check(
     !when ||
       (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(when) &&
@@ -1541,6 +1562,47 @@ function validatePost(c, input, old) {
   };
 }
 const busy = new Set();
+const readLocalImage = (src) => fs.promises.readFile("private" + src);
+// The claim is saved before this runs. Provider work then happens outside the
+// workspace transaction, and its outcome is applied to the latest workspace.
+function afterClaim(req, res, client, id, { attempt }, run) {
+  const apply = (outcome) => {
+    const c = db.clients.find((row) => row.id === client && !row.agencyOnly);
+    const result = settle(c, id, attempt, outcome);
+    if (result.posts) commitClient(c, { ...c, posts: result.posts });
+    if ((result.status || 200) >= 400)
+      return [result.status, { message: result.message }];
+    // The outcome is saved either way. Only show it to a current session.
+    if (!preview && !validSession(req.session))
+      return [403, { message: "Sign in again to see the result." }];
+    return [
+      200,
+      { ...view(req, c), ...(result.notice ? { notice: result.notice } : {}) },
+    ];
+  };
+  const finish = async () => {
+    let status, body;
+    try {
+      const outcome = await run();
+      [status, body] = hosted
+        ? await transact(app, () => apply(outcome))
+        : apply(outcome);
+    } catch (error) {
+      console.error("SDM delivery not recorded", error.code || error.name);
+      [status, body] = [
+        503,
+        {
+          message:
+            "SDM couldn’t record the answer from Zernio. The post is on hold. Open it and choose Check Zernio.",
+        },
+      ];
+    }
+    res.status(status).json(body);
+  };
+  if (!hosted) return finish();
+  req.afterCommit = finish;
+  res.end();
+}
 app.post("/api/change/:id", async (req, res) => {
   const c = req.find(req.params.id),
     { action, input = {} } = req.body;
@@ -1550,6 +1612,7 @@ app.post("/api/change/:id", async (req, res) => {
     409,
   );
   check(!c.agencyOnly, "Cross-profile posts are read-only.");
+  guardClaims(c, action, input);
   check(
     !held(c) ||
       action === "revoke" ||
@@ -1762,6 +1825,15 @@ app.post("/api/change/:id", async (req, res) => {
       requireCurrent(req, c);
       commitClient(c, { ...enriched, posts });
       return res.json(view(req, c));
+    } else if (action === "check-delivery") {
+      check(req.agency && !preview && !readOnly, "Agency login required.", 403);
+      const open = c.posts.filter((p) => p.id === input?.id && p.dispatch);
+      check(open.length === 1, "This post is no longer on hold.", 409);
+      const auth = await credentials("zernio");
+      const [post] = open;
+      return await afterClaim(req, res, c.id, post.id, post.dispatch, () =>
+        recheckDelivery(post, auth, waitFor(post.dispatch)),
+      );
     } else if (action === "editions") {
       check(
         Array.isArray(input?.rows) && input.rows.length <= 11,
@@ -1983,13 +2055,28 @@ app.post("/api/change/:id", async (req, res) => {
         );
       }
       if (old?.remote && !publish) p.localReview = true;
+      if (!c.demo && publish && !old.remote) {
+        guardTwins(c, old);
+        const job = await prepareDelivery(
+          c,
+          old,
+          hosted ? readImage : readLocalImage,
+        );
+        requireCurrent(req, c);
+        const { dispatch, posts } = claim(c, old);
+        commitClient(c, { ...c, posts });
+        // Await, so a local workspace stays busy until the outcome is saved.
+        return await afterClaim(req, res, c.id, old.id, dispatch, () =>
+          deliver(job, dispatch),
+        );
+      }
       if (!c.demo && publish) {
         const result = await sendPost(
           c,
           p,
           action,
           old,
-          hosted ? readImage : undefined,
+          hosted ? readImage : readLocalImage,
         );
         if (action !== "delete") {
           p.remote = true;
@@ -2234,6 +2321,7 @@ app.post("/api/sync", agencyOnly, async (req, res) => {
             Object.assign(post, was);
           }
         }
+        old.posts = settleFromSync(old, c, posts);
         const local = localCopies(old, retained);
         delete old.reportingHold;
         if (old.google === accountListings(old))

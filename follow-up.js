@@ -34,6 +34,7 @@ function seal(key, domain, parts) {
 }
 function handoff(c, p, now, classify, configured) {
   const reasons = [];
+  if (p.dispatch) reasons.push("Waiting for Zernio to confirm");
   const gap = approvedGap(c, p, +now, true);
   if (gap) reasons.push(gap);
   if (

@@ -18,7 +18,7 @@ import {
   directory,
   fromRemote,
   applyGoogleProfiles,
-  sendPost,
+  prepareDelivery,
 } from "./providers.js";
 const seed = {
   workspaces: [
@@ -67,10 +67,58 @@ test("clients only receive posts belonging entirely to their profiles", () => {
   assert.equal(fromRemote(clients[1], [p, p])[0].when, "2027-01-31T22:00");
   assert.equal(fromRemote(clients[1], [p, p]).length, 1);
 });
+test("a client link cannot save a malformed time, and an old one cannot break the calendar", async (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), "sdm-when-"));
+  mkdirSync(path.join(dir, "private"));
+  const base = { caption: "Hello", media: [], accounts: [], status: "Draft" };
+  writeFileSync(
+    path.join(dir, "private/state.json"),
+    JSON.stringify({
+      clients: [
+        {
+          id: "one",
+          name: "Acme",
+          zone: "UTC",
+          profiles: [],
+          accounts: [],
+          posts: [{ ...base, id: "old", when: null, revision: 1 }],
+          link: { token: "edit", expires: Date.now() + 600000 },
+        },
+      ],
+    }),
+  );
+  const api = await testApi(dir);
+  t.after(async () => {
+    await api.stop();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const headers = {
+    "x-client": "edit",
+    "x-sdm": "1",
+    "content-type": "application/json",
+  };
+  const root = "http://127.0.0.1:" + api.port + "/api/";
+  const draft = (when) =>
+    fetch(root + "change/one", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ action: "draft", input: { ...base, when } }),
+    });
+  for (const when of [null, 0, false, [], ["2099-01-01T09:00"], {}])
+    assert.equal((await draft(when)).status, 400, JSON.stringify(when));
+  for (const when of ["", undefined, "2099-01-01T09:00"])
+    assert.equal((await draft(when)).status, 200);
+  const view = await (await fetch(root + "client/one", { headers })).json();
+  assert.equal(view.posts.length, 4);
+  assert.ok(view.posts.every((p) => typeof p.when === "string"));
+});
 test("agency cannot schedule at a missing or ambiguous local time", async () => {
   for (const when of ["2030-03-10T02:30", "2030-11-03T01:30"])
     await assert.rejects(
-      sendPost({ zone: "America/New_York" }, { when }, "schedule"),
+      prepareDelivery(
+        { zone: "America/New_York", accounts: [] },
+        { when, accounts: [], media: [] },
+      ),
       /clocks change/,
     );
 });

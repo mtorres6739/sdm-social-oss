@@ -194,7 +194,9 @@ function inspect(env, c) {
     const date = reviewTime(p);
     return date <= +now ? Math.min(t, date) : t;
   }, Infinity);
-  const drafts = visible.filter((p) => p.status === "Draft" && !p.remote);
+  const drafts = visible.filter(
+    (p) => p.status === "Draft" && !p.remote && !p.dispatch,
+  );
   const candidates = drafts.map((p) => {
     const reasons = [];
     if (Array.isArray(p.accounts) && p.accounts.length && editionIssue(c, p))

@@ -71,5 +71,6 @@ Use an account of your own, not a client's:
 - **A client is missing.** Check that they have a profile in Zernio, then choose **Review sync impact**.
 - **"Reconnect" beside an account.** The network ended the sign-in. Reconnect it in Zernio, then sync.
 - **A client is paused.** Two records might belong to the same business. Choose **Review match** and confirm the right one. If you don't use ZUOPS, give the two profiles clearly different names in Zernio, then sync again.
+- **A post says "Confirming".** Zernio's answer got lost, so the post is locked to avoid sending it twice. Open it and choose **Check Zernio**. If Zernio has it, SDM Social links to it. If not, it unlocks after a few minutes.
 - **A post failed.** Open it in Zernio to see the network's reason. SDM Social shows that it failed but not why.
 - **You changed the agency password.** Connect Zernio again.

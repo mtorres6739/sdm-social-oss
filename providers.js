@@ -331,14 +331,18 @@ export async function zernio(path, method = "GET", body, key, auth) {
     signal: AbortSignal.timeout(40000),
   });
   const json = await r.json().catch(() => ({}));
-  requireOk(
-    r.ok,
-    "Zernio · " +
-      (json.error?.message ||
-        json.message ||
-        "Request failed (" + r.status + "). Check the account and try again."),
-    502,
-  );
+  if (!r.ok)
+    throw Object.assign(
+      new Error(
+        "Zernio · " +
+          (json.error?.message ||
+            json.message ||
+            "Request failed (" +
+              r.status +
+              "). Check the account and try again."),
+      ),
+      { status: 502, provider: r.status, code: json.error?.code || json.code },
+    );
   return Object.hasOwn(json, "data") ? json : { data: json };
 }
 export async function listAll(path) {
@@ -595,91 +599,286 @@ export async function unscheduleForImage(c, post, reauthorize) {
   return draft.updatedAt;
 }
 
-export async function sendPost(c, p, action, old, readImage) {
-  let path = old?.remote ? "posts/" + old.id : "posts";
-  if (old?.remote) {
-    const current = (await zernio(path)).data;
-    requireOk(
-      current &&
-        current.platforms.every((a) => c.profiles.includes(a.profileId)) &&
-        (!old.version || current.updatedAt === old.version),
-      "This post changed in Zernio. Sync first.",
-      409,
-    );
-    if (action === "delete") return zernio(path, "DELETE");
-  }
-  const body = { content: p.caption };
-  if (action === "schedule") {
-    const when = DateTime.fromISO(p.when, { zone: c.zone });
-    requireOk(
-      when.isValid &&
-        when.toFormat("yyyy-MM-dd'T'HH:mm") === p.when &&
-        when.getPossibleOffsets().length === 1,
-      "Choose another time. This local time is missing or repeats when the clocks change.",
-    );
-    requireOk(
-      when.toMillis() > Date.now() + 60000,
-      "Choose a time at least one minute in the future.",
-    );
-    requireOk(p.accounts.length, "Select an account before scheduling.");
-    body.platforms = p.accounts.map((id) => {
+// The same checks run before anything is claimed and again before sending.
+function destinations(c, p) {
+  const when = DateTime.fromISO(p.when, { zone: c.zone });
+  requireOk(
+    when.isValid &&
+      when.toFormat("yyyy-MM-dd'T'HH:mm") === p.when &&
+      when.getPossibleOffsets().length === 1,
+    "Choose another time. This local time is missing or repeats when the clocks change.",
+  );
+  requireOk(
+    when.toMillis() > Date.now() + 60000,
+    "Choose a time at least one minute in the future.",
+  );
+  requireOk(p.accounts.length, "Select an account before scheduling.");
+  return {
+    platforms: p.accounts.map((id) => {
       const a = c.accounts.find((a) => a.id === id);
       requireOk(
         a && a.status === "connected",
         "Reconnect the selected account first.",
       );
       return { accountId: a.id, platform: a.platform };
-    });
-    body.scheduledFor = when.toUTC().toISO();
-    body.isDraft = false;
-  } else if (old?.remote) body.isDraft = true;
+    }),
+    scheduledFor: when.toUTC().toISO(),
+  };
+}
+async function upload(buf, key, auth) {
+  requireOk(buf, "Choose the photo again before scheduling.");
+  const { data } = await zernio(
+    "media/uploads",
+    "POST",
+    { filename: "photo.jpg", contentType: "image/jpeg", size: buf.length },
+    key,
+    auth,
+  );
+  const put = await fetch(data.uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": "image/jpeg" },
+    body: buf,
+    signal: AbortSignal.timeout(40000),
+  });
+  requireOk(put.ok, "Image upload failed.");
+  const uploadId = data.id || data.uploadId;
+  requireOk(uploadId, "The upload did not return a media ID.");
+  const done = await zernio(
+    "media/uploads/" + uploadId + "/complete",
+    "POST",
+    {},
+    undefined,
+    auth,
+  );
+  return done.data?.url || data.url;
+}
+const mediaItem = (url) => {
+  requireOk(
+    url.startsWith("https://"),
+    "Choose a hosted photo or upload a new image.",
+  );
+  return {
+    type: /\.(mov|mp4|webm)(\?|$)/i.test(url) ? "video" : "image",
+    url,
+  };
+};
+
+// Everything that can be decided before the claim is saved. Photos are read
+// here because the provider work runs outside the workspace transaction.
+export async function prepareDelivery(c, p, readImage) {
+  const fields = destinations(c, p);
+  const media = [];
+  for (const source of p.media)
+    media.push(
+      source.startsWith("/media/")
+        ? { buf: await readImage(source) }
+        : { url: mediaItem(source).url },
+    );
+  return {
+    auth: await credentials("zernio"),
+    media,
+    body: { content: p.caption, ...fields, isDraft: false },
+    uploads: p.id + "-media-" + p.revision + "-",
+  };
+}
+
+// Ask for SDM's own reference. A filtered page can be empty while more
+// remain, so only the end of the list proves that the post is not there.
+export async function findDelivery(ref, auth) {
+  const hits = [];
+  let cursor;
+  for (let page = 0; page < 40; page++) {
+    const r = await zernio(
+      "posts?limit=100&externalId=" +
+        encodeURIComponent(ref) +
+        (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
+      "GET",
+      undefined,
+      undefined,
+      auth,
+    );
+    requireOk(Array.isArray(r.data), "Zernio returned an unexpected result.");
+    // Every row must carry the reference. Otherwise the filter was ignored,
+    // and an empty match would say nothing about this post.
+    requireOk(
+      r.data.every((row) => row?.externalId === ref && row.id),
+      "Zernio returned an unexpected result.",
+    );
+    hits.push(...r.data);
+    cursor = r.pagination?.nextCursor;
+    if (!cursor) {
+      requireOk(
+        !r.pagination?.hasMore,
+        "Zernio returned an unexpected result.",
+      );
+      const copies = new Set(hits.map((h) => h.id)).size;
+      return copies ? { kind: "found", row: hits[0], copies } : null;
+    }
+  }
+  throw new Error("Zernio did not finish listing posts.");
+}
+
+const held =
+  "Zernio didn’t confirm this post. SDM is holding it so it can’t be sent twice. Open it and choose Check Zernio.";
+// A refusal is final: Zernio answered and created nothing. Timeouts, server
+// errors and a request still running under the same key prove nothing.
+const refused = (e) =>
+  e.provider >= 400 &&
+  e.provider < 500 &&
+  e.provider !== 408 &&
+  !(e.provider === 409 && e.code === "idempotency_conflict");
+
+// A hold may be lifted minutes after the claim. Never create a post later
+// than this, or a slow upload could overtake the operator's next attempt.
+const sendWithin = 120000;
+
+// Never throws. Runs after the claim is saved and reports what is proven.
+export async function deliver(job, { ref, key, at }, pause = [1500, 4000]) {
+  const { auth, media, body } = job;
+  const existing = () => findDelivery(ref, auth);
+  let request;
+  try {
+    const found = await existing();
+    if (found) return found;
+    const mediaItems = [];
+    for (const [i, m] of media.entries())
+      mediaItems.push(
+        mediaItem(m.url || (await upload(m.buf, job.uploads + i, auth))),
+      );
+    // Scheduling may publish at once when an upload runs past the time.
+    requireOk(
+      Date.parse(body.scheduledFor) > Date.now() + 60000,
+      "Choose a later time and approve again. The scheduled time is too close.",
+      400,
+    );
+    requireOk(
+      Date.now() - at < sendWithin,
+      "The photos took too long to upload. Nothing was scheduled. Try again.",
+      502,
+    );
+    request = { ...body, mediaItems, externalId: ref };
+  } catch (e) {
+    return {
+      kind: "unsent",
+      status: e.status || 502,
+      message: e.status
+        ? e.message
+        : "Couldn’t reach Zernio. Nothing was scheduled. Try again.",
+    };
+  }
+  let spent = false;
+  try {
+    const { data } = await zernio("posts", "POST", request, key, auth);
+    if (data?.id) return { kind: "sent", row: data };
+  } catch (e) {
+    // An earlier request already used this key. Its post may exist or may
+    // still be on its way, so look for it and hold this one if it is not there.
+    spent = e.code === "idempotency_key_reused";
+    if (!spent && refused(e))
+      return {
+        kind: "unsent",
+        status: 502,
+        message: e.message,
+        spent: true,
+      };
+  }
+  for (const ms of pause) {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    try {
+      const found = await existing();
+      if (found) return found;
+    } catch {
+      // Keep the claim. An unreadable answer is not an absence.
+    }
+  }
+  return { kind: "unknown", status: 502, message: held, spent };
+}
+
+// Decide a claim that was left open. Absence counts only after every
+// request that could still be running has had time to finish.
+export async function recheckDelivery(
+  { dispatch, accounts },
+  auth,
+  wait,
+  now = Date.now(),
+) {
+  try {
+    const found = await findDelivery(dispatch.ref, auth);
+    if (found) return found;
+    // Another Zernio login, or a key for fewer profiles, would not list the
+    // post either. Only a login that sees its accounts can prove absence.
+    for (const id of accounts)
+      await zernio(
+        "accounts/" + encodeURIComponent(id),
+        "GET",
+        undefined,
+        undefined,
+        auth,
+      );
+  } catch (e) {
+    if (e.provider === 404 || e.provider === 403)
+      return {
+        kind: "unknown",
+        status: 409,
+        message:
+          "The connected Zernio login can’t see this post’s account, so SDM can’t tell. Reconnect the login that sent it, then check again.",
+      };
+    return {
+      kind: "unknown",
+      status: 502,
+      message: "Couldn’t check Zernio. The post is still on hold. " + e.message,
+    };
+  }
+  const left = Math.ceil((dispatch.at + wait - now) / 60000);
+  return left > 0
+    ? {
+        kind: "unknown",
+        status: 409,
+        message:
+          "Not in Zernio yet. A slow request may still arrive, so check again in " +
+          left +
+          (left === 1 ? " minute." : " minutes."),
+      }
+    : {
+        kind: "absent",
+        message:
+          "Zernio never received this post. It’s approved and ready to schedule again.",
+      };
+}
+
+// Changes to a post that already exists in Zernio. New posts use deliver().
+export async function sendPost(c, p, action, old, readImage) {
+  requireOk(old?.remote, "This post is not in Zernio.", 409);
+  const path = "posts/" + old.id;
+  const current = (await zernio(path)).data;
+  requireOk(
+    current &&
+      current.platforms.every((a) => c.profiles.includes(a.profileId)) &&
+      (!old.version || current.updatedAt === old.version),
+    "This post changed in Zernio. Sync first.",
+    409,
+  );
+  if (action === "delete") return zernio(path, "DELETE");
+  const body = { content: p.caption };
+  if (action === "schedule")
+    Object.assign(body, destinations(c, p), { isDraft: false });
+  else body.isDraft = true;
   if (
-    !old?.remote ||
     old.localReview ||
     JSON.stringify(p.media) !== JSON.stringify(old.media)
   ) {
     body.mediaItems = [];
-    for (const [index, source] of p.media.entries()) {
-      let url = source;
-      if (url.startsWith("/media/")) {
-        const buf = readImage
-          ? await readImage(url)
-          : readFileSync("private" + url);
-        requireOk(buf, "Choose the photo again before scheduling.");
-        const { data } = await zernio(
-          "media/uploads",
-          "POST",
-          {
-            filename: "photo.jpg",
-            contentType: "image/jpeg",
-            size: buf.length,
-          },
-          p.id + "-media-" + p.revision + "-" + index,
-        );
-        const put = await fetch(data.uploadUrl, {
-          method: "PUT",
-          headers: { "Content-Type": "image/jpeg" },
-          body: buf,
-        });
-        requireOk(put.ok, "Image upload failed.");
-        const uploadId = data.id || data.uploadId;
-        requireOk(uploadId, "The upload did not return a media ID.");
-        const done = await zernio(
-          "media/uploads/" + uploadId + "/complete",
-          "POST",
-          {},
-        );
-        url = done.data?.url || data.url;
-      }
-      requireOk(
-        url.startsWith("https://"),
-        "Choose a hosted photo or upload a new image.",
+    for (const [index, source] of p.media.entries())
+      body.mediaItems.push(
+        mediaItem(
+          source.startsWith("/media/")
+            ? await upload(
+                await readImage(source),
+                p.id + "-media-" + p.revision + "-" + index,
+              )
+            : source,
+        ),
       );
-      body.mediaItems.push({
-        type: /\.(mov|mp4|webm)(\?|$)/i.test(url) ? "video" : "image",
-        url,
-      });
-    }
   }
   // Provider scheduling may publish immediately when an upload runs past the chosen time.
   if (action === "schedule")
@@ -689,9 +888,9 @@ export async function sendPost(c, p, action, old, readImage) {
     );
   const result = await zernio(
     path,
-    old?.remote ? "PATCH" : "POST",
+    "PATCH",
     body,
-    p.id + "-" + action + "-" + (old?.revision || 0),
+    p.id + "-" + action + "-" + (old.revision || 0),
   );
   requireOk(
     result.data?.id,
