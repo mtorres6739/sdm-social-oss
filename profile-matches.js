@@ -274,8 +274,12 @@ export function refreshMatches(
     // A hold asks which ZUOPS workspace owns a profile. Without ZUOPS there is
     // nothing to choose: each profile is its own client. If an account moved
     // between them in Zernio, end their sharing links instead of pausing.
+    // A client saved by an earlier version may still hold two profiles. Keep it
+    // paused until a sync has separated them, or a link could show both.
     if (
-      clients.every((c) => !c.workspace && !c.matchMissing) &&
+      clients.every(
+        (c) => !c.workspace && !c.matchMissing && c.profiles.length < 2,
+      ) &&
       !db.matchSets?.some(
         (s) =>
           s.pairs.length &&

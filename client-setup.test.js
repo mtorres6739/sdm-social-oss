@@ -155,23 +155,52 @@ test("without ZUOPS, profiles that share a name stay separate, keep their labels
   assert.deepEqual(look(sync([profile("1")], [], first)), [
     ["1", "Oak Cafe", 0, undefined],
   ]);
-  // Earlier versions merged the two and paused them for good.
+  // Earlier versions merged the two and paused them for good. Restarting must
+  // not release them while one client still holds both; a sync separates them.
   const stuck = {
     clients: [
       {
         ...client("2", "Oak Cafe", [row("ig", "2"), row("fb", "1")]),
         profiles: ["2", "1"],
         matchState: "review",
+        link: { token: "both", expires: 9e15 },
       },
     ],
     profileHistory: [
       ["profile:2", "2"],
       ["profile:1", "2"],
+      ["account:ig", "2"],
+      ["account:fb", "2"],
     ],
     matchSets: [{ members: ["2"], pairs: [], state: "review" }],
   };
   refreshMatches(stuck);
-  assert.equal(stuck.clients[0].matchState, undefined);
+  assert.equal(stuck.clients[0].matchState, "review");
+  const fresh = sync(
+    [profile("1"), profile("2")],
+    [row("ig", "2"), row("fb", "1")],
+    stuck,
+  );
+  for (const c of fresh.clients)
+    if (c.id === "2")
+      Object.assign(c, { link: stuck.clients[0].link, matchState: "review" });
+  const split = refreshMatches(
+    {
+      ...fresh,
+      profileHistory: stuck.profileHistory,
+      matchSets: stuck.matchSets,
+    },
+    true,
+    new Set(),
+    stuck,
+  );
+  assert.deepEqual(
+    split.clients.map((c) => [c.id, c.name, c.profiles, c.matchState, c.link]),
+    [
+      ["1", "Oak Cafe (2)", ["1"], undefined, undefined],
+      ["2", "Oak Cafe", ["2"], undefined, undefined],
+    ],
+  );
   // An account moved in Zernio: nobody is paused, but old links stop working.
   const linked = structuredClone(first);
   for (const c of linked.clients) c.link = { token: c.id, expires: 9e15 };
