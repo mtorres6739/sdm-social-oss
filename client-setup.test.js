@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { newClient, addClient, foundAccounts } from "./client-setup.js";
 import { refreshMatches } from "./profile-matches.js";
+import { directory } from "./providers.js";
 import { testApi } from "./fixtures/isolated-api.mjs";
 
 const client = (id, name, accounts = []) => ({
@@ -113,6 +114,109 @@ test("checking accounts only adds or updates this client's own; moves and matche
     assert.throws(() => foundAccounts(db, { ...a, ...patch }, []), {
       status: 409,
     });
+});
+
+test("without ZUOPS, profiles that share a name stay separate, keep their labels and are never put on hold", () => {
+  const profile = (id, name = "Oak Cafe") => ({ id, name });
+  const sync = (profiles, accounts, before = { clients: [] }) => {
+    const db = {
+      clients: directory(
+        { workspaces: [], profiles, accounts, posts: [] },
+        [],
+        new Map(),
+        before.clients,
+      ).filter((c) => !c.demo),
+      profileHistory: before.profileHistory || [],
+      matchSets: before.matchSets || [],
+    };
+    return refreshMatches(db, true, new Set(), before);
+  };
+  const look = (db) =>
+    db.clients.map((c) => [c.id, c.name, c.accounts.length, c.matchState]);
+  // The one in use gets the plain name, even if it is newer.
+  const profiles = [profile("1"), profile("2"), profile("3", "Pine Gym")];
+  const first = sync(profiles, [row("ig", "2")]);
+  assert.deepEqual(look(first), [
+    ["1", "Oak Cafe (2)", 0, undefined],
+    ["2", "Oak Cafe", 1, undefined],
+    ["3", "Pine Gym", 0, undefined],
+  ]);
+  assert.deepEqual(first.matchSets, []);
+  // The labels never swap, whatever is connected or listed first later.
+  const more = [row("ig", "2"), row("fb", "1"), row("x", "1")];
+  for (const list of [profiles, [...profiles].reverse()])
+    assert.deepEqual(
+      Object.fromEntries(
+        sync(list, more, first).clients.map((c) => [c.id, c.name]),
+      ),
+      { 1: "Oak Cafe (2)", 2: "Oak Cafe", 3: "Pine Gym" },
+    );
+  // Once the twin is gone or renamed, the number goes too.
+  assert.deepEqual(look(sync([profile("1")], [], first)), [
+    ["1", "Oak Cafe", 0, undefined],
+  ]);
+  // Earlier versions merged the two and paused them for good.
+  const stuck = {
+    clients: [
+      {
+        ...client("2", "Oak Cafe", [row("ig", "2"), row("fb", "1")]),
+        profiles: ["2", "1"],
+        matchState: "review",
+      },
+    ],
+    profileHistory: [
+      ["profile:2", "2"],
+      ["profile:1", "2"],
+    ],
+    matchSets: [{ members: ["2"], pairs: [], state: "review" }],
+  };
+  refreshMatches(stuck);
+  assert.equal(stuck.clients[0].matchState, undefined);
+  // An account moved in Zernio: nobody is paused, but old links stop working.
+  const linked = structuredClone(first);
+  for (const c of linked.clients) c.link = { token: c.id, expires: 9e15 };
+  const moved = refreshMatches(
+    {
+      ...linked,
+      clients: linked.clients.map((c) => ({
+        ...c,
+        accounts: c.id === "3" ? [row("ig", "3")] : [],
+      })),
+    },
+    true,
+    new Set(),
+    linked,
+  );
+  assert.deepEqual(
+    moved.clients.map((c) => [c.id, !!c.link, c.matchState]),
+    [
+      ["1", true, undefined],
+      ["2", false, undefined],
+      ["3", false, undefined],
+    ],
+  );
+  assert.equal(new Map(moved.profileHistory).get("account:ig"), "3");
+});
+test("with ZUOPS, a shared name still needs a person to confirm who owns what", () => {
+  const db = {
+    clients: directory(
+      {
+        workspaces: [{ id: "w", name: "Oak Cafe" }],
+        profiles: [
+          { id: "1", name: "Oak Cafe" },
+          { id: "2", name: "Oak Cafe LLC" },
+        ],
+        accounts: [row("ig", "1")],
+        posts: [],
+      },
+      [],
+    ).filter((c) => !c.demo),
+  };
+  refreshMatches(db, true);
+  assert.deepEqual(
+    db.clients.map((c) => [c.id, c.name, c.profiles, c.matchState]),
+    [["w", "Oak Cafe", ["1", "2"], "review"]],
+  );
 });
 
 test("isolated API: add a client, invite, bring in its account, and keep it all after a full sync", async (t) => {

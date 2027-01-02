@@ -271,6 +271,31 @@ export function refreshMatches(
         c.connectUrl) &&
         c.profiles.some((id) => history.get("profile:" + id) !== c.id)));
   for (const clients of components(db)) {
+    // A hold asks which ZUOPS workspace owns a profile. Without ZUOPS there is
+    // nothing to choose: each profile is its own client. If an account moved
+    // between them in Zernio, end their sharing links instead of pausing.
+    if (
+      clients.every((c) => !c.workspace && !c.matchMissing) &&
+      !db.matchSets?.some(
+        (s) =>
+          s.pairs.length &&
+          s.members.some((id) => clients.some((c) => c.id === id)),
+      )
+    ) {
+      const moved = clients.some((c) =>
+        [
+          ...c.profiles.map((id) => "profile:" + id),
+          ...c.accounts
+            .filter((a) => a.profileId)
+            .map((a) => "account:" + a.id),
+        ].some((key) => history.has(key) && history.get(key) !== c.id),
+      );
+      for (const c of clients) {
+        if (moved && postSync) removeLinks(c);
+        delete c.matchState;
+      }
+      continue;
+    }
     if (
       ((clients.length === 1 && clients[0].profiles.length < 2) ||
         clients.every((c) => !c.profiles.length)) &&

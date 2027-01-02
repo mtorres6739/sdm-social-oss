@@ -86,6 +86,43 @@ export function profileLabel(p) {
     : p.name;
   return profileAliases().get(label) || label || p.id;
 }
+// Two Zernio profiles can share a name. Number the extra ones so people can
+// tell them apart, and keep each number once it has been seen: swapping them
+// would send the next post to the wrong client.
+function nameTwins(clients, previousClients) {
+  const groups = new Map();
+  for (const c of clients) {
+    if (c.demo || c.workspace || c.matchMissing) continue;
+    const key = clean(c.name);
+    groups.set(key, [...(groups.get(key) || []), c]);
+  }
+  const label = (name, n) => (n === 1 ? name : name + " (" + n + ")");
+  for (const twins of groups.values()) {
+    if (twins.length < 2) continue;
+    const before = new Map(previousClients.map((c) => [c.id, c.name]));
+    const number = new Map();
+    for (const c of twins)
+      for (let n = 1; n <= twins.length; n++)
+        if (
+          before.get(c.id) === label(c.name, n) &&
+          ![...number.values()].includes(n)
+        )
+          number.set(c, n);
+    // First time: the one in use gets the plain name, then the oldest.
+    const rest = twins
+      .filter((c) => !number.has(c))
+      .sort(
+        (a, b) =>
+          b.accounts.length - a.accounts.length || (a.id < b.id ? -1 : 1),
+      );
+    for (const c of rest) {
+      let n = 1;
+      while ([...number.values()].includes(n)) n++;
+      number.set(c, n);
+    }
+    for (const [c, n] of number) c.name = label(c.name, n);
+  }
+}
 export function directory(
   data,
   brands,
@@ -112,9 +149,14 @@ export function directory(
   for (let p of data.profiles) {
     const name = profileLabel(p);
     const owner = owners.get(p.id);
+    // Names only suggest which ZUOPS workspace a profile belongs to. Without
+    // one, the profile itself is the client, even if another has its name.
     let c = owner
       ? clients.find((c) => c.workspace === owner)
-      : clients.find((c) => !c.matchMissing && clean(c.name) === clean(name));
+      : clients.find(
+          (c) =>
+            c.workspace && !c.matchMissing && clean(c.name) === clean(name),
+        );
     // Never fall back to a same-name business if a pinned owner disappears.
     if (owner && !c) {
       // Keep a missing pinned owner's records available only for agency
@@ -152,6 +194,7 @@ export function directory(
     for (let a of data.accounts.filter((a) => a.profileId === p.id))
       c.accounts.push(providerAccount(a));
   }
+  nameTwins(clients, previousClients);
   for (let c of clients) {
     if (c.name === data.overview?.business) {
       applyOverview(c, data.overview);
