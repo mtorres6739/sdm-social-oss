@@ -27,7 +27,7 @@ Sign-in needs `https`, or `localhost` on your own computer.
 
 - New Zernio accounts start with a profile called "Default". Rename it in Zernio first, or it will appear as a client named Default.
 - Each client's posts are planned in the time zone set on their Zernio profile. Profiles without one use `AGENCY_TIME_ZONE`, or UTC.
-- Two clients can't have the same name, even if one ends in "LLC".
+- If two Zernio profiles share a name, the second appears as "Name (2)". Rename or delete the extra one in Zernio when you can.
 
 ## 3. Connect social accounts
 
@@ -70,7 +70,7 @@ Use an account of your own, not a client's:
 - **"A profile with this name already exists."** The client is already in Zernio. Choose **Review sync impact** to import them.
 - **A client is missing.** Check that they have a profile in Zernio, then choose **Review sync impact**.
 - **"Reconnect" beside an account.** The network ended the sign-in. Reconnect it in Zernio, then sync.
-- **A client is paused.** Two records might belong to the same business. Choose **Review match** and confirm the right one. If you don't use ZUOPS, give the two profiles clearly different names in Zernio, then sync again.
+- **A client is paused.** Two records might belong to the same business. Choose **Review match** and confirm the right one. This only happens if you use ZUOPS.
 - **A post says "Confirming".** Zernio's answer got lost, so the post is locked to avoid sending it twice. Open it and choose **Check Zernio**. If Zernio has it, SDM Social links to it. If not, it unlocks after a few minutes.
 - **A post failed.** Open it in Zernio to see the network's reason. SDM Social shows that it failed but not why.
 - **You changed the agency password.** Connect Zernio again.
